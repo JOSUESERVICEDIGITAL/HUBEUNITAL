@@ -65,3 +65,13 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 "# HUBEUNITAL" 
+
+## Stockage persistant des médias sur Railway
+
+Les fichiers du disque Laravel `public` (dont les vidéos de la vitrine digitale) doivent être conservés hors du système de fichiers éphémère du conteneur :
+
+1. Dans Railway, ajoutez un volume au service de l’application et définissez son point de montage sur `/var/www/html/storage/app/public`.
+2. Gardez une seule réplique de ce service si vous utilisez un volume Railway, qui n’est pas un stockage partagé entre plusieurs répliques.
+3. Au démarrage, le conteneur prépare les droits d’écriture du dossier et recrée `public/storage` avec `php artisan storage:link --force`. Le serveur ne démarre pas si cette préparation ou les migrations échouent.
+
+Le volume doit être attaché au service qui exécute ce `Dockerfile`. Avant de le monter, copiez dans ce volume les médias déjà présents : le montage masque le contenu antérieur du dossier. Si vous choisissez plutôt un stockage objet compatible S3, configurez le disque Laravel `s3` et ses variables d’environnement Railway ; cette configuration doit aussi être appliquée au code qui enregistre et sert les médias."

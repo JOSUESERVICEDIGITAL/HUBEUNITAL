@@ -141,7 +141,7 @@
 </section>
 
 <section class="home-chambers-section" id="chambres" aria-labelledby="home-chambers-title">
-    <div class="container">
+    <div class="container-fluid px-3 px-md-4 px-xl-5">
         <div class="home-section-heading">
             <p class="home-eyebrow">14 expertises réunies</p>
             <h2 id="home-chambers-title">Trouvez la Chambre qui correspond à votre projet</h2>
