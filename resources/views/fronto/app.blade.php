@@ -37,8 +37,8 @@
 <!-- Featured News Slider fin -->
 
 <!-- News With Sidebar debut -->
-<div class="container-fluid">
-    <div class="container">
+<div class="container-fluid {{ request()->routeIs('home') ? 'p-0' : '' }}">
+    <div class="{{ request()->routeIs('home') ? 'container-fluid px-3 px-md-4 px-xl-5' : 'container' }}">
         <div class="row">
             <div class="col-lg-8">
                 @yield('main_section')

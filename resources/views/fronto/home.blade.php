@@ -154,8 +154,7 @@
 @endsection
 
 @section('news_slider')
-<div class="container-fluid py-3">
-    <div class="container">
+<div class="container-fluid py-3 px-3 px-md-4 px-xl-5">
         <div class="row">
             <div class="col-12">
     <div class="owl-carousel owl-carousel-2 carousel-item-1 position-relative mb-3 mb-lg-0">
@@ -192,14 +191,12 @@
     </div>
 </div>
         </div>
-    </div>
 </div>
 @endsection
 
 
 @section('featured_news')
-<div class="container-fluid py-3">
-    <div class="container">
+<div class="container-fluid py-3 px-3 px-md-4 px-xl-5">
         <!-- Featured News Header -->
         <div class="d-flex align-items-center justify-content-between bg-light py-2 px-4 mb-3">
             <h3 class="m-0">Populaires</h3>
@@ -250,7 +247,6 @@
             @endif
 
         </div>
-    </div>
 </div>
 @endsection
 
@@ -258,9 +254,7 @@
 
 
 @section('main_section')
-<div class="container-fluid">
-    <div class="container">
-        <div class="row">
+<div class="row">
             
             @foreach ($global_category as $category)
             <div class="col-lg-6 py-3">
@@ -315,9 +309,6 @@
                 </div>
             </div>
             @endforeach
-        </div>
-        
-    </div>
 </div>
 
 
