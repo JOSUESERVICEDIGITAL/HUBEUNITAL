@@ -221,26 +221,31 @@
 
         
 
-        <li class="submenu">
-          <a href="#">
-            <i class="fas fa-columns"></i>
-            <span>Pages d'information</span>
-            <span class="menu-arrow"></span>
-          </a>
-          <ul class="submenu_class" style="display: none">
-             
-            <li><a href="login.html">Connexion</a></li>
-            <li><a href="register.html">Inscription</a></li>
-            <li><a href="forgot-password.html">Mot de passe oublié</a></li>
-            <li><a href="change-password.html">Changer le mot de passe</a></li>
-            <li><a href="lock-screen.html">Écran de verrouillage</a></li>
-            <li><a href="profile.html">Profil</a></li>
-            <li><a href="gallery.html">Galerie</a></li>
-           
-                                                                                    
-            <li><a href="blank-page.html">Page vide</a></li>
-          </ul>
-        </li>
+        @can('admin-access')
+          <li class="submenu">
+            <a href="#">
+              <i class="fas fa-link"></i>
+              <span>Quick Link</span>
+              <span class="menu-arrow"></span>
+            </a>
+            <ul class="submenu_class" style="display: none">
+              <li>
+                <a href="{{ route('admin.quick-links.index') }}"
+                   class="{{ request()->routeIs('admin.quick-links.index') ? 'active' : '' }}">
+                  Tous les Quick Links
+                </a>
+              </li>
+              @foreach ($sidebarQuickLinkPages as $sidebarQuickLinkPage)
+                <li>
+                  <a href="{{ route('admin.quick-links.edit', $sidebarQuickLinkPage) }}"
+                     class="{{ request()->routeIs('admin.quick-links.edit') && request()->route('quickLinkPage')?->slug === $sidebarQuickLinkPage->slug ? 'active' : '' }}">
+                    {{ $sidebarQuickLinkPage->title }}
+                  </a>
+                </li>
+              @endforeach
+            </ul>
+          </li>
+        @endcan
         <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
       </ul>
     </div>

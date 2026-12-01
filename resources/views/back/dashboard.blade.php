@@ -1,5 +1,5 @@
 @extends('back.app')
-@section('title', 'CEI - Accueil')
+@section('title', 'EUNITAL - Accueil')
 
 @section('dashboard-header')
     <div class="row">

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\CeiSupport;
 use App\Models\DigitalSignageVideo;
 use App\Models\Partenaire;
+use App\Models\QuickLinkPage;
 use App\Models\Settings;
 use App\Models\SocialMedia;
 use Illuminate\Support\ServiceProvider;
@@ -40,7 +41,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         view()->composer('back.partials.sidebar', function (View $view) {
-            $view->with('sidebarChambers', \App\Models\Chamber::orderBy('id')->get());
+            $view->with('sidebarChambers', \App\Models\Chamber::orderBy('id')->get())
+                ->with('sidebarQuickLinkPages', QuickLinkPage::orderBy('sort_order')->get());
+        });
+        view()->composer('fronto.partials.footer', function (View $view) {
+            $view->with('footerQuickLinks', QuickLinkPage::query()
+                ->where('is_published', true)
+                ->orderBy('sort_order')
+                ->get());
         });
         view()->composer('fronto.partials.topbar', function (View $view) {
             $view->with('digitalSignageVideos', DigitalSignageVideo::query()

@@ -25,6 +25,7 @@ use App\Http\Controllers\DigitalSignageVideoController;
 use App\Http\Controllers\Front\PopupController;
 use App\Http\Controllers\VolunteerSettingController;
 use App\Http\Controllers\PublicServiceRequestController;
+use App\Http\Controllers\QuickLinkPageController;
 
 
 
@@ -112,6 +113,15 @@ Route::middleware(['auth', 'verified', 'checkRole:admin'])
             ->name('destroy');
     });
 
+Route::middleware(['auth', 'verified', 'checkRole:admin,superadmin'])
+    ->prefix('admin/quick-links')
+    ->name('admin.quick-links.')
+    ->group(function () {
+        Route::get('/', [QuickLinkPageController::class, 'index'])->name('index');
+        Route::get('/{quickLinkPage}/edit', [QuickLinkPageController::class, 'edit'])->name('edit');
+        Route::put('/{quickLinkPage}', [QuickLinkPageController::class, 'update'])->name('update');
+    });
+
 
 //page detail article
 Route::get('/detail/{slug}', [\App\Http\Controllers\DetailController::class, 'index'])->name('article.detail');
@@ -168,6 +178,7 @@ Route::get('/categorie/{slug}',[FrontCategoryController::class,'index'])->name('
 // Route pour la page de contact
 Route::get('/contacts', [\App\Http\Controllers\FrontContactController::class, 'index'])->name('front.contact');
 Route::post('/contacts/envoyer', [\App\Http\Controllers\FrontContactController::class, 'contact'])->name('contact.send');
+Route::get('/pages/{quickLinkPage}', [QuickLinkPageController::class, 'show'])->name('quick-links.show');
 
 //contacts
 Route::resource('/contact', \App\Http\Controllers\ContactController::class);
