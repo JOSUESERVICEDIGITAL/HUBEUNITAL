@@ -93,52 +93,7 @@
     </div>
 </section>
 
-<section class="home-steps-section" aria-labelledby="home-steps-title">
-    <div class="container">
-        <div class="home-section-heading">
-            <p class="home-eyebrow">Un parcours simple</p>
-            <h2 id="home-steps-title">Comment ça marche ?</h2>
-        </div>
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <article class="card home-step-card h-100">
-                    <div class="card-body">
-                        <div class="home-step-header">
-                            <span class="home-step-number">01</span>
-                            <i class="fas fa-sitemap home-step-icon" aria-hidden="true"></i>
-                        </div>
-                        <h3>Choisissez une Chambre</h3>
-                        <p>Sélectionnez le domaine adapté à votre projet pour ouvrir sa page dédiée.</p>
-                    </div>
-                </article>
-            </div>
-            <div class="col-md-4 mb-3">
-                <article class="card home-step-card h-100">
-                    <div class="card-body">
-                        <div class="home-step-header">
-                            <span class="home-step-number">02</span>
-                            <i class="fas fa-concierge-bell home-step-icon" aria-hidden="true"></i>
-                        </div>
-                        <h3>Choisissez un service</h3>
-                        <p>Cliquez sur le bouton flottant « Nos services pour… » pour afficher le catalogue, puis sélectionnez la prestation souhaitée.</p>
-                    </div>
-                </article>
-            </div>
-            <div class="col-md-4 mb-3">
-                <article class="card home-step-card h-100">
-                    <div class="card-body">
-                        <div class="home-step-header">
-                            <span class="home-step-number">03</span>
-                            <i class="fas fa-paper-plane home-step-icon" aria-hidden="true"></i>
-                        </div>
-                        <h3>Envoyez votre demande</h3>
-                        <p>Indiquez votre nom, votre email, votre téléphone et décrivez votre besoin. Un agent EUNITAL vous contactera prochainement.</p>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </div>
-</section>
+@include('fronto.partials.journey')
 
 <section class="home-chambers-section" id="chambres" aria-labelledby="home-chambers-title">
     <div class="container-fluid px-3 px-md-4 px-xl-5">

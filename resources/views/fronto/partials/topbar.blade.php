@@ -124,9 +124,9 @@
                 @if ($digitalSignageVideos->isNotEmpty())
                     <section class="header-signage-card" aria-label="Affichage digital EUNITAL">
                         <div class="header-signage-heading">
-                            <span class="header-signage-icon" aria-hidden="true"><i class="fas fa-photo-video"></i></span>
+                            <!-- <span class="header-signage-icon" aria-hidden="true"><i class="fas fa-photo-video"></i></span> -->
                             <!-- <strong>Vitrine digitale</strong> -->
-                            <span class="header-signage-tag">VITRINE DIGITALE</span>
+                            <!-- <span class="header-signage-tag">VITRINE DIGITALE</span> -->
                         </div>
                         <div class="frontoffice-signage-frame">
                             <video
