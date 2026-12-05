@@ -120,6 +120,7 @@ Route::middleware(['auth', 'verified', 'checkRole:admin,superadmin'])
         Route::get('/', [QuickLinkPageController::class, 'index'])->name('index');
         Route::get('/{quickLinkPage}/edit', [QuickLinkPageController::class, 'edit'])->name('edit');
         Route::put('/{quickLinkPage}', [QuickLinkPageController::class, 'update'])->name('update');
+        Route::get('/{quickLinkPage}/business-plan', [QuickLinkPageController::class, 'businessPlanPreview'])->name('business-plan.preview');
     });
 
 
@@ -179,6 +180,7 @@ Route::get('/categorie/{slug}',[FrontCategoryController::class,'index'])->name('
 Route::get('/contacts', [\App\Http\Controllers\FrontContactController::class, 'index'])->name('front.contact');
 Route::post('/contacts/envoyer', [\App\Http\Controllers\FrontContactController::class, 'contact'])->name('contact.send');
 Route::get('/pages/{quickLinkPage}', [QuickLinkPageController::class, 'show'])->name('quick-links.show');
+Route::get('/pages/{quickLinkPage}/business-plan', [QuickLinkPageController::class, 'downloadBusinessPlan'])->name('quick-links.business-plan');
 
 //contacts
 Route::resource('/contact', \App\Http\Controllers\ContactController::class);

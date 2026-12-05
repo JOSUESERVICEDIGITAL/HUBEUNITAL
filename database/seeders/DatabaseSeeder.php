@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(ChamberCategorySeeder::class);
+        $this->call(AboutQuickLinkPageSeeder::class);
 
         // User::factory(10)->create();
 

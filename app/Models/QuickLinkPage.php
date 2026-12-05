@@ -10,12 +10,15 @@ class QuickLinkPage extends Model
         'title',
         'content',
         'is_published',
+        'about_data',
+        'business_plan_path',
     ];
 
     protected function casts(): array
     {
         return [
             'is_published' => 'boolean',
+            'about_data' => 'array',
         ];
     }
 

@@ -2,6 +2,9 @@
 
 @section('title', $quickLinkPage->title.' — EUNITAL')
 
+@if ($quickLinkPage->slug === 'about')
+    @include('fronto.quick-links.about')
+@else
 @section('main_section')
 <div class="container-fluid py-3">
     <div class="container">
@@ -18,3 +21,4 @@
     </div>
 </div>
 @endsection
+@endif
