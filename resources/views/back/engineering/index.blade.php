@@ -3,19 +3,20 @@
 @section('crm-content')
 <div class="eng-panel">
     <div class="eng-toolbar">
-        <form method="GET">
-            <input class="form-control" name="q" value="{{ request('q') }}" placeholder="Rechercher…" aria-label="Rechercher">
+        <form method="GET" class="eng-search-form" role="search">
+            <label class="sr-only" for="engineering-search">Rechercher dans {{ $definition['label'] }}</label>
+            <div class="eng-search-input"><i class="fas fa-search" aria-hidden="true"></i><input id="engineering-search" class="form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Rechercher dans {{ mb_strtolower($definition['label']) }}…" autocomplete="off" aria-label="Rechercher dans {{ $definition['label'] }}"></div>
             @if (isset($definition['fields']['status']))
-                <select class="form-control" name="status" aria-label="Filtrer par statut"><option value="">Tous les statuts</option>@foreach ($definition['fields']['status']['options'] as $key => $label)<option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>@endforeach</select>
+                <select class="form-control" name="status" aria-label="Filtrer par statut" data-auto-filter><option value="">Tous les statuts</option>@foreach ($definition['fields']['status']['options'] as $key => $label)<option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>@endforeach</select>
             @endif
             @foreach ($definition['fields'] as $filterKey => $filterMeta)
                 @if ($filterMeta['type'] === 'relation')
-                    <select class="form-control" name="{{ $filterKey }}" aria-label="{{ $filterMeta['label'] }}"><option value="">{{ $filterMeta['label'] }} : tous</option>@foreach ($lookups[$filterKey] as $optionId => $optionLabel)<option value="{{ $optionId }}" @selected((string) request($filterKey) === (string) $optionId)>{{ $optionLabel }}</option>@endforeach</select>
+                    <select class="form-control" name="{{ $filterKey }}" aria-label="{{ $filterMeta['label'] }}" data-auto-filter><option value="">{{ $filterMeta['label'] }} : tous</option>@foreach ($lookups[$filterKey] as $optionId => $optionLabel)<option value="{{ $optionId }}" @selected((string) request($filterKey) === (string) $optionId)>{{ $optionLabel }}</option>@endforeach</select>
                 @endif
             @endforeach
             @if (request()->boolean('overdue'))<input type="hidden" name="overdue" value="1"><span class="eng-badge">En retard</span>@endif
             @if (request()->boolean('unpaid'))<input type="hidden" name="unpaid" value="1"><span class="eng-badge">Solde impayé</span>@endif
-            <button class="btn btn-primary">Filtrer</button><a href="{{ route('engineering.index', $module) }}">Réinitialiser</a>
+            <button class="btn btn-primary" type="submit"><i class="fas fa-filter" aria-hidden="true"></i> Filtrer</button><a class="eng-reset-link" href="{{ route('engineering.index', $module) }}">Réinitialiser</a>
         </form>
         <div class="eng-actions">
             @if ($module !== 'team' || in_array(auth()->user()->role, ['admin', 'superadmin']))<a class="btn btn-primary" href="{{ route('engineering.create', $module) }}">+ Ajouter</a>@endif

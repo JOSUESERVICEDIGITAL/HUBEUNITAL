@@ -3,6 +3,20 @@
 return [
     'currency' => 'FCFA',
     'timezone' => 'Africa/Casablanca',
+    'units' => [
+        'photo' => [
+            'label' => 'Studio Photo',
+            'description' => 'Portraits, produits, événements et retouche photographique.',
+            'formats' => ['photo'],
+            'session_types' => ['photo'],
+        ],
+        'video-audio' => [
+            'label' => 'Studio Vidéo & Audio',
+            'description' => 'Tournage, podcast, interview, captation live et postproduction.',
+            'formats' => ['video', 'audio', 'live', 'mixed'],
+            'session_types' => ['video', 'audio', 'live', 'interview'],
+        ],
+    ],
     'modules' => [
         'clients' => [
             'label' => 'Clients',

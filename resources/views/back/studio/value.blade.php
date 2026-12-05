@@ -3,7 +3,7 @@
     <span class="text-muted">—</span>
 @elseif ($meta['type'] === 'relation')
     @if ($meta['table'] !== 'users')
-        <a href="{{ route('studio.show', [substr($meta['table'], 4), $value]) }}">{{ $lookups[$field][$value] ?? '#'.$value }}</a>
+        <a href="{{ route('studio.show', array_filter(['module' => substr($meta['table'], 4), 'record' => $value, 'unit' => request('unit')])) }}">{{ $lookups[$field][$value] ?? '#'.$value }}</a>
     @else
         {{ $lookups[$field][$value] ?? 'Compte supprimé' }}
     @endif

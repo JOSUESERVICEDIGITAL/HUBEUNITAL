@@ -29,10 +29,37 @@ class StudioController extends Controller
         abort_if($module === 'team' && ! $this->administrative($request), 403, 'La gestion des accès est réservée aux administrateurs.');
     }
 
+    private function unit(Request $request): ?array
+    {
+        $key = $request->query('unit');
+        if (! $key) {
+            return null;
+        }
+
+        $unit = config('studio.units.'.$key);
+        abort_unless(is_array($unit), 404);
+
+        return $unit;
+    }
+
     private function query(Request $request, string $module)
     {
         $definition = $this->definition($module);
         $query = DB::table('std_'.$module);
+        $unit = $this->unit($request);
+        if ($unit) {
+            if ($module === 'projects') {
+                $query->whereIn('format', $unit['formats']);
+            } elseif ($module === 'sessions') {
+                $query->whereIn('type', $unit['session_types']);
+            } elseif (isset($definition['fields']['project_id'])) {
+                $query->whereIn('project_id', DB::table('std_projects')->select('id')->whereIn('format', $unit['formats']));
+            } elseif (isset($definition['fields']['session_id'])) {
+                $query->whereIn('session_id', DB::table('std_sessions')->select('id')->whereIn('type', $unit['session_types']));
+            } elseif ($module === 'payments') {
+                $query->whereIn('invoice_id', DB::table('std_invoices')->select('id')->whereIn('project_id', DB::table('std_projects')->select('id')->whereIn('format', $unit['formats'])));
+            }
+        }
         if ($request->filled('q')) {
             $textFields = array_keys(array_filter($definition['fields'], fn ($field) => in_array($field['type'], ['text', 'email', 'textarea'], true)));
             $query->where(function ($sub) use ($textFields, $request) {
@@ -50,6 +77,12 @@ class StudioController extends Controller
                 $query->where($field, $request->input($field));
             }
         }
+        foreach (['format', 'type'] as $field) {
+            if (isset($definition['fields'][$field]) && $request->filled($field)) {
+                $request->validate([$field => [Rule::in(array_keys($definition['fields'][$field]['options']))]]);
+                $query->where($field, $request->input($field));
+            }
+        }
         if ($request->boolean('overdue') && isset($definition['fields']['due_date'])) {
             $query->whereDate('due_date', '<', today());
             if (isset($definition['fields']['status'])) {
@@ -63,12 +96,19 @@ class StudioController extends Controller
         return $query;
     }
 
-    private function lookups(array $definition): array
+    private function lookups(array $definition, ?array $unit = null): array
     {
         $lookups = [];
         foreach ($definition['fields'] as $field => $meta) {
             if ($meta['type'] === 'relation') {
                 $query = DB::table($meta['table']);
+                if ($unit && $meta['table'] === 'std_projects') {
+                    $query->whereIn('format', $unit['formats']);
+                } elseif ($unit && $meta['table'] === 'std_sessions') {
+                    $query->whereIn('type', $unit['session_types']);
+                } elseif ($unit && $meta['table'] === 'std_invoices') {
+                    $query->whereIn('project_id', DB::table('std_projects')->select('id')->whereIn('format', $unit['formats']));
+                }
                 if ($meta['table'] === 'users' && ($field !== 'user_id' || isset($definition['fields']['session_id']))) {
                     $query->where(function ($users) {
                         $users->whereIn('role', ['admin', 'superadmin'])
@@ -97,8 +137,21 @@ class StudioController extends Controller
             ['Reste à encaisser (FCFA)', number_format(max(0, (float) $billed - (float) $collected), 0, ',', ' '), 'invoices', ['unpaid' => 1]],
         ];
 
+        $unitStats = [];
+        foreach (config('studio.units') as $unitKey => $unit) {
+            $projectIds = DB::table('std_projects')->select('id')->whereIn('format', $unit['formats']);
+            $unitStats[$unitKey] = [
+                'projects' => (clone $projectIds)->count(),
+                'active_projects' => DB::table('std_projects')->whereIn('format', $unit['formats'])->whereNotIn('status', ['delivered', 'cancelled'])->count(),
+                'upcoming_sessions' => DB::table('std_sessions')->whereIn('type', $unit['session_types'])->whereIn('status', $this->activeSessions())
+                    ->where('ends_at', '>=', now(config('studio.timezone'))->format('Y-m-d H:i:s'))->count(),
+                'deliverables_review' => DB::table('std_deliverables')->whereIn('project_id', $projectIds)->where('status', 'review')->count(),
+            ];
+        }
+
         return view('back.studio.dashboard', [
             'kpis' => $kpis, 'modules' => config('studio.modules'),
+            'units' => config('studio.units'), 'unitStats' => $unitStats,
             'projects' => DB::table('std_projects')->orderByDesc('id')->limit(6)->get(),
             'sessions' => DB::table('std_sessions')->whereIn('status', $this->activeSessions())->where('ends_at', '>=', now(config('studio.timezone'))->format('Y-m-d H:i:s'))->orderBy('starts_at')->limit(6)->get(),
             'audits' => $this->auditQuery()->limit(8)->get(),
@@ -110,7 +163,7 @@ class StudioController extends Controller
         $definition = $this->definition($module);
         $records = $this->query($request, $module)->orderByDesc('id')->paginate(20)->withQueryString();
 
-        return view('back.studio.index', compact('module', 'definition', 'records') + ['lookups' => $this->lookups($definition)]);
+        return view('back.studio.index', compact('module', 'definition', 'records') + ['lookups' => $this->lookups($definition, $this->unit($request))]);
     }
 
     public function create(Request $request, string $module)
@@ -143,7 +196,7 @@ class StudioController extends Controller
             }
         }
 
-        return view('back.studio.form', compact('module', 'definition', 'record') + ['lookups' => $this->lookups($definition)]);
+        return view('back.studio.form', compact('module', 'definition', 'record') + ['lookups' => $this->lookups($definition, $this->unit($request))]);
     }
 
     public function edit(Request $request, string $module, int $record)
@@ -153,10 +206,10 @@ class StudioController extends Controller
         $record = DB::table('std_'.$module)->find($record);
         abort_unless($record, 404);
 
-        return view('back.studio.form', compact('module', 'definition', 'record') + ['lookups' => $this->lookups($definition)]);
+        return view('back.studio.form', compact('module', 'definition', 'record') + ['lookups' => $this->lookups($definition, $this->unit($request))]);
     }
 
-    public function show(string $module, int $record)
+    public function show(Request $request, string $module, int $record)
     {
         $definition = $this->definition($module);
         $record = DB::table('std_'.$module)->find($record);
@@ -172,7 +225,7 @@ class StudioController extends Controller
         $paid = $module === 'invoices' ? DB::table('std_payments')->where('invoice_id', $record->id)->sum('amount') : null;
 
         return view('back.studio.show', compact('module', 'definition', 'record', 'related', 'paid') + [
-            'lookups' => $this->lookups($definition),
+            'lookups' => $this->lookups($definition, $this->unit($request)),
             'audits' => $this->auditQuery()->where('module', $module)->where('record_id', $record->id)->limit(20)->get(),
         ]);
     }
@@ -327,6 +380,24 @@ class StudioController extends Controller
     {
         $fail = fn ($field, $message) => throw ValidationException::withMessages([$field => $message]);
         $before = $id ? DB::table('std_'.$module)->find($id) : null;
+        $unit = $this->unit($request);
+        if ($unit) {
+            if ($module === 'projects' && ! in_array($data['format'], $unit['formats'], true)) {
+                $fail('format', 'Ce format ne correspond pas au pôle Studio sélectionné.');
+            }
+            if ($module === 'sessions' && ! in_array($data['type'], $unit['session_types'], true)) {
+                $fail('type', 'Ce type de séance ne correspond pas au pôle Studio sélectionné.');
+            }
+            if (! empty($data['project_id']) && ! in_array(DB::table('std_projects')->where('id', $data['project_id'])->value('format'), $unit['formats'], true)) {
+                $fail('project_id', 'La production choisie appartient à l’autre pôle du Studio.');
+            }
+            if (! empty($data['session_id']) && ! in_array(DB::table('std_sessions')->where('id', $data['session_id'])->value('type'), $unit['session_types'], true)) {
+                $fail('session_id', 'La séance choisie appartient à l’autre pôle du Studio.');
+            }
+            if ($module === 'payments' && ! in_array(DB::table('std_projects')->join('std_invoices', 'std_invoices.project_id', '=', 'std_projects.id')->where('std_invoices.id', $data['invoice_id'])->value('std_projects.format'), $unit['formats'], true)) {
+                $fail('invoice_id', 'La facture choisie appartient à l’autre pôle du Studio.');
+            }
+        }
         foreach (['owner_id', 'assignee_id'] as $field) {
             if (! empty($data[$field]) && ! $this->activeUser((int) $data[$field])) {
                 $fail($field, 'Choisissez un administrateur ou un membre actif du Studio.');
@@ -485,13 +556,17 @@ class StudioController extends Controller
     {
         $request->validate(['month' => 'nullable|date_format:Y-m']);
         $month = \Carbon\Carbon::createFromFormat('!Y-m', $request->input('month', now(config('studio.timezone'))->format('Y-m')), config('studio.timezone'));
-        $sessions = DB::table('std_sessions')->join('std_projects', 'std_projects.id', '=', 'project_id')->join('std_locations', 'std_locations.id', '=', 'location_id')
+        $unit = $this->unit($request);
+        $sessionQuery = DB::table('std_sessions')->join('std_projects', 'std_projects.id', '=', 'project_id')->join('std_locations', 'std_locations.id', '=', 'location_id')
             ->select('std_sessions.*', 'std_projects.name as project_name', 'std_locations.name as location_name')
             ->where('starts_at', '<', $month->copy()->addMonth()->startOfMonth()->format('Y-m-d H:i:s'))
-            ->where('ends_at', '>', $month->copy()->startOfMonth()->format('Y-m-d H:i:s'))
-            ->orderBy('starts_at')->get();
+            ->where('ends_at', '>', $month->copy()->startOfMonth()->format('Y-m-d H:i:s'));
+        if ($unit) {
+            $sessionQuery->whereIn('std_sessions.type', $unit['session_types']);
+        }
+        $sessions = $sessionQuery->orderBy('starts_at')->get();
 
-        return view('back.studio.planning', compact('sessions', 'month'));
+        return view('back.studio.planning', compact('sessions', 'month', 'unit'));
     }
 
     private function cents($value): int
@@ -528,7 +603,7 @@ class StudioController extends Controller
             return $id;
         });
 
-        return redirect()->route('studio.show', [$module, $id])->with('success', 'Enregistrement créé.');
+        return redirect()->route('studio.show', array_filter(['module' => $module, 'record' => $id, 'unit' => $request->query('unit')]))->with('success', 'Enregistrement créé.');
     }
 
     public function update(Request $request, string $module, int $record)
@@ -545,7 +620,7 @@ class StudioController extends Controller
             $this->syncSession($request, $module, $record, $data);
         });
 
-        return redirect()->route('studio.show', [$module, $record])->with('success', 'Modifications enregistrées.');
+        return redirect()->route('studio.show', array_filter(['module' => $module, 'record' => $record, 'unit' => $request->query('unit')]))->with('success', 'Modifications enregistrées.');
     }
 
     public function destroy(Request $request, string $module, int $record)
@@ -567,7 +642,7 @@ class StudioController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('studio.index', $module)->with('success', 'Enregistrement supprimé.');
+        return redirect()->route('studio.index', array_filter(['module' => $module, 'unit' => $request->query('unit')]))->with('success', 'Enregistrement supprimé.');
     }
 
     private function auditQuery()

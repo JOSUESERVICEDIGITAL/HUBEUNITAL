@@ -58,7 +58,10 @@ class MarketingController extends Controller
         }
 
         if ($module === 'results') {
-            $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d']);
+            $dates = $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d']);
+            if (! empty($dates['from']) && ! empty($dates['to']) && $dates['to'] < $dates['from']) {
+                throw ValidationException::withMessages(['to' => 'La date de fin doit être égale ou postérieure à la date de début.']);
+            }
             if ($request->filled('from')) {
                 $query->whereDate('recorded_on', '>=', $request->input('from'));
             }
@@ -431,17 +434,33 @@ class MarketingController extends Controller
 
     public function reports(Request $request)
     {
-        $request->validate(['client_id' => 'nullable|integer|exists:mkt_clients,id']);
+        $filters = $request->validate([
+            'client_id' => 'nullable|integer|exists:mkt_clients,id',
+            'from' => 'nullable|date_format:Y-m-d',
+            'to' => 'nullable|date_format:Y-m-d',
+        ]);
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
+        if ($from && $to && $to < $from) {
+            throw ValidationException::withMessages(['to' => 'La date de fin doit être égale ou postérieure à la date de début.']);
+        }
         $query = DB::table('mkt_campaigns')->select('mkt_campaigns.*');
         foreach (['impressions', 'clicks', 'leads', 'conversions', 'spend', 'revenue'] as $field) {
-            $query->selectSub(DB::table('mkt_results')->selectRaw('coalesce(sum('.$field.'), 0)')->whereColumn('campaign_id', 'mkt_campaigns.id'), $field);
+            $query->selectSub(DB::table('mkt_results')->selectRaw('coalesce(sum('.$field.'), 0)')
+                ->whereColumn('campaign_id', 'mkt_campaigns.id')
+                ->when($from, fn ($results) => $results->whereDate('recorded_on', '>=', $from))
+                ->when($to, fn ($results) => $results->whereDate('recorded_on', '<=', $to)), $field);
         }
         $query->selectSub(DB::table('mkt_expenses')->selectRaw('coalesce(sum(amount), 0)')->whereColumn('campaign_id', 'mkt_campaigns.id'), 'production');
         if ($request->filled('client_id')) {
             $query->where('client_id', $request->integer('client_id'));
         }
 
-        return view('back.marketing.reports', ['campaigns' => $query->orderByDesc('id')->paginate(20)->withQueryString(), 'clients' => DB::table('mkt_clients')->pluck('name', 'id')]);
+        return view('back.marketing.reports', [
+            'campaigns' => $query->orderByDesc('id')->paginate(20)->withQueryString(),
+            'clients' => DB::table('mkt_clients')->pluck('name', 'id'),
+            'filters' => $filters,
+        ]);
     }
 
     public function calendar(Request $request)

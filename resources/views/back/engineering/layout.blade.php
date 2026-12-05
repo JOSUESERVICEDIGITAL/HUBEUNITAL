@@ -2,6 +2,7 @@
 @section('title', 'Ingénierie — EUNITAL CRM')
 @section('dashboard-header')
 <link rel="stylesheet" href="{{ asset('back_auth/assets/css/engineering.css') }}?v={{ filemtime(public_path('back_auth/assets/css/engineering.css')) }}">
+<link rel="stylesheet" href="{{ asset('back_auth/assets/css/engineering-crm.css') }}?v={{ filemtime(public_path('back_auth/assets/css/engineering-crm.css')) }}">
 <div class="eng-heading">
     <div><a href="{{ route('chambers.show', 'ingenierie') }}">Chambres / Ingénierie</a><h1>@yield('crm-title', 'Pilotage de la chambre')</h1><p>Architecture, études, prototypes et livraison · Montants en FCFA</p></div>
     <a class="btn btn-outline-secondary" href="{{ route('chambers.show', 'ingenierie') }}">Statut de la chambre</a>
@@ -23,4 +24,31 @@
     @endif
     @yield('crm-content')
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.eng-search-form input[name="q"]').forEach(function (input) {
+        let timer;
+        input.addEventListener('input', function () {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+                if (input.value.trim().length === 0 || input.value.trim().length >= 2) input.form.requestSubmit();
+            }, 550);
+        });
+    });
+
+    document.querySelectorAll('.eng-search-form select[data-auto-filter]').forEach(function (select) {
+        select.addEventListener('change', function () { select.form.requestSubmit(); });
+    });
+
+    document.querySelectorAll('[data-dialog-open]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const dialog = document.getElementById(button.dataset.dialogOpen);
+            if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+        });
+    });
+    document.querySelectorAll('[data-dialog-close]').forEach(function (button) {
+        button.addEventListener('click', function () { button.closest('dialog')?.close(); });
+    });
+});
+</script>
 @endsection

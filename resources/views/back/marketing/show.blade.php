@@ -20,7 +20,9 @@
     <p class="text-muted">Créé le {{ \Carbon\Carbon::parse($record->created_at)->format('d/m/Y H:i') }} · Mis à jour le {{ \Carbon\Carbon::parse($record->updated_at)->format('d/m/Y H:i') }}</p>
     @if ($module === 'leads')
         @if ($record->contact_permission === 'no')<div class="alert alert-warning">Opposition au contact enregistrée. Aucune relance sortante ne doit être planifiée.</div>@endif
-        @if (!$record->client_id)<form action="{{ route('marketing.convert', $record->id) }}" method="POST" onsubmit="return confirm('Créer ou retrouver le client correspondant et marquer ce prospect comme gagné ?')">@csrf<button class="btn btn-primary">Convertir en client</button></form>@endif
+        @if (!$record->client_id)<button class="btn btn-primary" type="button" data-mkt-dialog-open="marketing-convert-dialog">Convertir en client</button>
+            <dialog class="mkt-dialog" id="marketing-convert-dialog" aria-labelledby="marketing-convert-title"><div class="mkt-dialog-body"><span class="mkt-dialog-icon"><i class="fas fa-user-check" aria-hidden="true"></i></span><h2 id="marketing-convert-title">Convertir ce prospect ?</h2><p>Le CRM va retrouver ou créer le client associé, puis marquer ce prospect comme gagné.</p><div class="eng-actions"><button class="btn btn-outline-secondary" type="button" data-mkt-dialog-close>Annuler</button><form action="{{ route('marketing.convert', $record->id) }}" method="POST">@csrf<button class="btn btn-primary" type="submit">Confirmer la conversion</button></form></div></div></dialog>
+        @endif
     @endif
 </div>
 @if (count($related))
@@ -37,6 +39,8 @@
 @endif
 <div class="eng-panel"><h2>Historique de ce dossier</h2>@include('back.marketing.audit-table')</div>
 @if (in_array(auth()->user()->role, ['admin', 'superadmin']))
-<div class="eng-panel"><h2>Suppression</h2><p>Les dossiers utilisés par d’autres enregistrements ne peuvent pas être supprimés. Privilégiez l’archivage ou la clôture.</p><form method="POST" action="{{ route('marketing.destroy', [$module, $record->id]) }}" onsubmit="return confirm('Supprimer définitivement ce dossier ? L’historique sera conservé.')">@csrf @method('DELETE')<button class="btn btn-outline-danger">Supprimer</button></form></div>
+<div class="eng-panel"><h2>Suppression</h2><p>Les dossiers utilisés par d’autres enregistrements ne peuvent pas être supprimés. Privilégiez l’archivage ou la clôture.</p><button class="btn btn-outline-danger" type="button" data-mkt-dialog-open="marketing-delete-dialog">Supprimer</button>
+    <dialog class="mkt-dialog" id="marketing-delete-dialog" aria-labelledby="marketing-delete-title"><div class="mkt-dialog-body"><span class="mkt-dialog-icon"><i class="fas fa-trash-alt" aria-hidden="true"></i></span><h2 id="marketing-delete-title">Confirmer la suppression</h2><p>Supprimer définitivement ce dossier ? Son historique sera conservé. Cette action est irréversible.</p><div class="eng-actions"><button class="btn btn-outline-secondary" type="button" data-mkt-dialog-close>Annuler</button><form method="POST" action="{{ route('marketing.destroy', [$module, $record->id]) }}">@csrf @method('DELETE')<button class="btn btn-danger" type="submit">Supprimer définitivement</button></form></div></div></dialog>
+</div>
 @endif
 @endsection

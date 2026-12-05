@@ -3,7 +3,7 @@
 @section('crm-content')
 <div class="eng-grid">
 @foreach ($kpis as [$label, $value, $target, $filters])
-    <a class="eng-kpi" href="{{ route('marketing.index', array_merge(['module' => $target], $filters)) }}"><span>{{ $label }}</span><strong>{{ $value }}</strong><span>Consulter les dossiers →</span></a>
+    <a class="eng-kpi" href="{{ route('marketing.index', array_merge(['module' => $target], $filters)) }}" data-marketing-kpi aria-label="{{ $label }} : {{ $value }}. Ouvrir les dossiers correspondants" title="Ouvrir les dossiers : {{ $label }}"><span>{{ $label }}</span><strong>{{ $value }}</strong><span><i class="fas fa-arrow-right" aria-hidden="true"></i> Consulter les dossiers</span></a>
 @endforeach
 </div>
 <div class="eng-panel"><h2>De la stratégie aux résultats</h2><p>Définissez la marque et ses audiences, préparez une campagne, faites valider les contenus, puis suivez les prospects et les résultats. Les chiffres ci-dessus proviennent des relevés journaliers saisis dans le CRM.</p><div class="eng-actions"><a class="btn btn-primary" href="{{ route('marketing.create', 'campaigns') }}">+ Nouvelle campagne</a><a class="btn btn-outline-secondary" href="{{ route('marketing.pipeline') }}">Pipeline commercial</a><a class="btn btn-outline-secondary" href="{{ route('marketing.calendar') }}">Calendrier éditorial</a><a class="btn btn-outline-secondary" href="{{ route('marketing.reports') }}">Rapports de performance</a></div></div>

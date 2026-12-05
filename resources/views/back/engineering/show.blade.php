@@ -23,6 +23,8 @@
 @endif
 <div class="eng-panel"><h2>Historique de ce dossier</h2>@include('back.engineering.audit-table')</div>
 @if (in_array(auth()->user()->role, ['admin', 'superadmin']))
-<div class="eng-panel"><h2>Suppression</h2><p>Les dossiers utilisés par d’autres enregistrements ne peuvent pas être supprimés. Privilégiez l’archivage ou la clôture.</p><form method="POST" action="{{ route('engineering.destroy', [$module, $record->id]) }}" onsubmit="return confirm('Supprimer définitivement ce dossier ? L’historique sera conservé.')">@csrf @method('DELETE')<button class="btn btn-outline-danger">Supprimer</button></form></div>
+<div class="eng-panel"><h2>Suppression</h2><p>Les dossiers utilisés par d’autres enregistrements ne peuvent pas être supprimés. Privilégiez l’archivage ou la clôture.</p><button class="btn btn-outline-danger" type="button" data-dialog-open="engineering-delete-dialog">Supprimer</button>
+    <dialog class="eng-dialog" id="engineering-delete-dialog" aria-labelledby="engineering-delete-title"><div class="eng-dialog-body"><span class="eng-dialog-icon"><i class="fas fa-trash-alt" aria-hidden="true"></i></span><h2 id="engineering-delete-title">Confirmer la suppression</h2><p>Supprimer définitivement ce dossier ? L’historique sera conservé. Cette action est irréversible.</p><div class="eng-actions"><button class="btn btn-outline-secondary" type="button" data-dialog-close>Annuler</button><form method="POST" action="{{ route('engineering.destroy', [$module, $record->id]) }}">@csrf @method('DELETE')<button class="btn btn-danger" type="submit">Supprimer définitivement</button></form></div></div></dialog>
+</div>
 @endif
 @endsection

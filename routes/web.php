@@ -179,11 +179,12 @@ Route::get('/categorie/{slug}',[FrontCategoryController::class,'index'])->name('
 // Route pour la page de contact
 Route::get('/contacts', [\App\Http\Controllers\FrontContactController::class, 'index'])->name('front.contact');
 Route::post('/contacts/envoyer', [\App\Http\Controllers\FrontContactController::class, 'contact'])->name('contact.send');
-Route::get('/pages/{quickLinkPage}', [QuickLinkPageController::class, 'show'])->name('quick-links.show');
+Route::get('/pages/{quickLinkPage}', [QuickLinkPageController::class, 'show'])->name('quick-links.legacy');
 Route::get('/pages/{quickLinkPage}/business-plan', [QuickLinkPageController::class, 'downloadBusinessPlan'])->name('quick-links.business-plan');
 
 //contacts
-Route::resource('/contact', \App\Http\Controllers\ContactController::class);
+Route::resource('/contact', \App\Http\Controllers\ContactController::class)->except(['index']);
+Route::get('/admin/contact', [\App\Http\Controllers\ContactController::class, 'index'])->name('contact.index');
 
 //recherche
 // Route pour la recherche
@@ -259,6 +260,7 @@ require __DIR__.'/chambers.php';
 require __DIR__.'/rh.php';
 require __DIR__.'/commercial.php';
 
+Route::get('/{quickLinkPage}', [QuickLinkPageController::class, 'show'])->name('quick-links.show');
 
 
 

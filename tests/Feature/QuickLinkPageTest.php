@@ -33,6 +33,7 @@ class QuickLinkPageTest extends TestCase
             'is_published' => true,
         ]);
 
+        $this->assertSame('/about', parse_url(route('quick-links.show', $page), PHP_URL_PATH));
         $this->get(route('quick-links.show', $page))
             ->assertOk()
             ->assertSee('id="site-header"', false)
@@ -40,6 +41,23 @@ class QuickLinkPageTest extends TestCase
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee(route('quick-links.show', $page), false);
+
+        $this->get('/pages/about')->assertOk();
+    }
+
+    public function test_contact_quick_link_uses_the_direct_slug_without_replacing_the_admin_list_route(): void
+    {
+        $page = QuickLinkPage::where('slug', 'contact')->firstOrFail();
+        $page->update([
+            'content' => 'Page de contact Quick Link.',
+            'is_published' => true,
+        ]);
+
+        $this->assertSame('/contact', parse_url(route('quick-links.show', $page), PHP_URL_PATH));
+        $this->get(route('quick-links.show', $page))
+            ->assertOk()
+            ->assertSee('Page de contact Quick Link.');
+        $this->assertSame('/admin/contact', parse_url(route('contact.index'), PHP_URL_PATH));
     }
 
     public function test_unpublished_quick_link_pages_are_not_public(): void

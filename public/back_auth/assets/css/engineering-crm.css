@@ -1,0 +1,128 @@
+/* Engineering CRM only: shared legacy CRM styles remain untouched. */
+.eng-crm {
+    --eng-ink: #103e46;
+    --eng-primary: #007f89;
+    --eng-accent: #00b8c7;
+    --eng-border: #deecee;
+    --eng-muted: #60787e;
+    color: #35484c;
+    font-size: clamp(.94rem, .35vw + .88rem, 1rem);
+    line-height: 1.6;
+}
+
+.eng-crm :is(h1, h2, h3, h4, p, label, input, select, textarea, button, a) {
+    font-family: inherit;
+}
+
+.eng-crm h1 { font-size: clamp(1.45rem, 2.5vw, 2rem); line-height: 1.2; }
+.eng-crm h2 { font-size: clamp(1.08rem, 1.6vw, 1.3rem); line-height: 1.35; }
+.eng-heading { gap: 12px 20px; }
+.eng-heading h1 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
+.eng-heading p { max-width: 58ch; margin-bottom: 0; }
+
+.eng-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9dcdd1 #f1f8f9;
+    scroll-snap-type: x proximity;
+    padding: 10px;
+    gap: 6px;
+}
+.eng-nav a { flex: 0 0 auto; min-height: 42px; display: inline-flex; align-items: center; scroll-snap-align: start; }
+.eng-nav a:focus-visible, .eng-crm a:focus-visible, .eng-crm button:focus-visible,
+.eng-crm input:focus-visible, .eng-crm select:focus-visible, .eng-crm textarea:focus-visible {
+    outline: 3px solid var(--eng-accent);
+    outline-offset: 2px;
+    z-index: 1;
+}
+
+.eng-crm .btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 7px;
+    padding: .55rem .9rem;
+    font-size: .94rem;
+    line-height: 1.3;
+    white-space: normal;
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.eng-crm .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px #103e4617; }
+.eng-crm .btn-primary { background: var(--eng-primary); border-color: var(--eng-primary); }
+.eng-crm .btn-primary:hover, .eng-crm .btn-primary:active { background: #005b63; border-color: #005b63; }
+
+.eng-panel { min-width: 0; padding: clamp(16px, 2.2vw, 24px); border-radius: 12px; }
+.eng-toolbar { align-items: flex-start; }
+.eng-toolbar form.eng-search-form { flex: 1 1 520px; min-width: min(100%, 280px); display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.eng-search-input { position: relative; flex: 1 1 220px; min-width: min(100%, 220px); }
+.eng-search-input > i { position: absolute; z-index: 1; left: 13px; top: 50%; color: #648087; transform: translateY(-50%); pointer-events: none; }
+.eng-search-input .form-control { padding-left: 38px; }
+.eng-search-form .form-control { min-height: 42px; border-radius: 7px; font-size: .95rem; }
+.eng-search-form select.form-control { flex: 0 1 185px; }
+.eng-reset-link { min-height: 42px; display: inline-flex; align-items: center; padding: 0 7px; }
+.eng-actions { gap: 9px; }
+.eng-actions form { display: inline-flex; margin: 0; }
+
+.eng-crm .form-control { min-height: 42px; border-radius: 7px; font-size: .96rem; }
+.eng-crm textarea.form-control { min-height: 130px; }
+.eng-form { gap: clamp(14px, 2vw, 20px); }
+.eng-form label { line-height: 1.45; }
+.eng-form small { display: inline-block; margin-top: 5px; }
+.eng-table { min-width: 680px; }
+.eng-table th { font-size: .76rem; letter-spacing: .025em; }
+.eng-table td { overflow-wrap: anywhere; }
+.eng-crm .pagination { flex-wrap: wrap; row-gap: 8px; }
+.eng-crm .pagination .page-link { min-width: 40px; min-height: 40px; display: grid; place-items: center; }
+
+.eng-dialog {
+    width: min(480px, calc(100vw - 28px));
+    max-width: none;
+    max-height: min(90vh, 680px);
+    padding: 0;
+    overflow: auto;
+    color: #35484c;
+    border: 1px solid var(--eng-border);
+    border-radius: 14px;
+    box-shadow: 0 24px 80px #102f3540;
+}
+.eng-dialog::backdrop { background: #102f35a8; backdrop-filter: blur(2px); }
+.eng-dialog-body { padding: clamp(20px, 5vw, 32px); }
+.eng-dialog-body h2 { margin: 14px 0 8px; color: var(--eng-ink); }
+.eng-dialog-body p { color: #52686d; }
+.eng-dialog-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fff0f0; color: #b4232e; }
+
+@media (max-width: 767.98px) {
+    .eng-heading { align-items: flex-start; }
+    .eng-heading > .btn { width: 100%; }
+    .eng-toolbar { display: block; }
+    .eng-toolbar form.eng-search-form { min-width: 0; margin-bottom: 14px; }
+    .eng-search-input { flex-basis: 100%; }
+    .eng-search-form select.form-control { flex: 1 1 calc(50% - 8px); max-width: none; }
+    .eng-search-form > .btn { flex: 1 1 130px; }
+    .eng-reset-link { flex: 1 1 110px; justify-content: center; }
+    .eng-toolbar > .eng-actions .btn { flex: 1 1 145px; }
+    .eng-crm .eng-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 11px; }
+    .eng-kpi { min-width: 0; padding: 16px; overflow-wrap: anywhere; }
+    .eng-kpi strong { font-size: clamp(1.25rem, 6vw, 1.8rem); }
+    .eng-fields { gap: 14px; }
+    .eng-dialog .eng-actions { align-items: stretch; }
+    .eng-dialog .eng-actions > * { flex: 1 1 100%; }
+    .eng-dialog .eng-actions .btn { width: 100%; }
+}
+
+@media (max-width: 420px) {
+    .eng-search-form select.form-control { flex-basis: 100%; }
+    .eng-crm .eng-grid { grid-template-columns: 1fr; }
+    .eng-panel { padding: 15px; }
+    .eng-crm .btn { width: 100%; }
+    .eng-actions { width: 100%; }
+    .eng-actions > a, .eng-actions > button, .eng-actions > form { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eng-crm *, .eng-crm *::before, .eng-crm *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
