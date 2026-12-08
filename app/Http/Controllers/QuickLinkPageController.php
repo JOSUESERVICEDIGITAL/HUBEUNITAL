@@ -31,6 +31,12 @@ class QuickLinkPageController extends Controller
         if ($quickLinkPage->slug === 'about') {
             return $this->updateAbout($request, $quickLinkPage);
         }
+        if ($quickLinkPage->slug === 'privacy-policy') {
+            return $this->updatePrivacyPolicy($request, $quickLinkPage);
+        }
+        if ($quickLinkPage->slug === 'terms-and-conditions') {
+            return $this->updateTerms($request, $quickLinkPage);
+        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:120'],
@@ -126,6 +132,66 @@ class QuickLinkPageController extends Controller
         $page->save();
 
         return redirect()->route('admin.quick-links.edit', $page)->with('success', 'La page À propos a été mise à jour.');
+    }
+
+    private function updatePrivacyPolicy(Request $request, QuickLinkPage $page): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'content' => ['nullable', 'string', 'max:50000'],
+            'is_published' => ['required', 'boolean'],
+            'privacy_data.tagline' => ['nullable', 'string', 'max:180'],
+            'privacy_data.intro' => ['nullable', 'string', 'max:3000'],
+            'privacy_data.controller' => ['nullable', 'string', 'max:2000'],
+            'privacy_data.data_collected' => ['nullable', 'string', 'max:5000'],
+            'privacy_data.purposes' => ['nullable', 'string', 'max:5000'],
+            'privacy_data.legal_basis' => ['nullable', 'string', 'max:4000'],
+            'privacy_data.sharing' => ['nullable', 'string', 'max:4000'],
+            'privacy_data.retention' => ['nullable', 'string', 'max:4000'],
+            'privacy_data.security' => ['nullable', 'string', 'max:4000'],
+            'privacy_data.cookies' => ['nullable', 'string', 'max:4000'],
+            'privacy_data.rights' => ['nullable', 'string', 'max:5000'],
+            'privacy_data.contact' => ['nullable', 'string', 'max:2000'],
+            'privacy_data.last_updated' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $page->title = $validated['title'];
+        $page->content = $validated['content'] ?? null;
+        $page->is_published = $validated['is_published'];
+        $page->privacy_data = array_merge($page->privacy_data ?? [], $validated['privacy_data'] ?? []);
+        $page->save();
+
+        return redirect()->route('admin.quick-links.edit', $page)->with('success', 'La page Privacy & Policy a été mise à jour.');
+    }
+
+    private function updateTerms(Request $request, QuickLinkPage $page): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'content' => ['nullable', 'string', 'max:50000'],
+            'is_published' => ['required', 'boolean'],
+            'terms_data.tagline' => ['nullable', 'string', 'max:180'],
+            'terms_data.intro' => ['nullable', 'string', 'max:3000'],
+            'terms_data.scope' => ['nullable', 'string', 'max:4000'],
+            'terms_data.services' => ['nullable', 'string', 'max:5000'],
+            'terms_data.account' => ['nullable', 'string', 'max:4000'],
+            'terms_data.user_conduct' => ['nullable', 'string', 'max:5000'],
+            'terms_data.orders_payments' => ['nullable', 'string', 'max:5000'],
+            'terms_data.intellectual_property' => ['nullable', 'string', 'max:4000'],
+            'terms_data.liability' => ['nullable', 'string', 'max:4000'],
+            'terms_data.external_services' => ['nullable', 'string', 'max:3000'],
+            'terms_data.changes' => ['nullable', 'string', 'max:3000'],
+            'terms_data.contact' => ['nullable', 'string', 'max:2000'],
+            'terms_data.effective_date' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $page->title = $validated['title'];
+        $page->content = $validated['content'] ?? null;
+        $page->is_published = $validated['is_published'];
+        $page->terms_data = array_merge($page->terms_data ?? [], $validated['terms_data'] ?? []);
+        $page->save();
+
+        return redirect()->route('admin.quick-links.edit', $page)->with('success', 'La page Terms & Conditions a été mise à jour.');
     }
 
     public function businessPlanPreview(QuickLinkPage $quickLinkPage): StreamedResponse

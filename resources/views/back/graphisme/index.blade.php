@@ -8,6 +8,10 @@
             @if (isset($definition['fields']['status']))
                 <select class="form-control" name="status" aria-label="Filtrer par statut"><option value="">Tous les statuts</option>@foreach ($definition['fields']['status']['options'] as $key => $label)<option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>@endforeach</select>
             @endif
+            @if (isset($definition['fields']['due_date']))
+                <label class="graphisme-date-filter"><span>Échéance du</span><input class="form-control" type="date" name="due_from" value="{{ request('due_from') }}"></label>
+                <label class="graphisme-date-filter"><span>Au</span><input class="form-control" type="date" name="due_to" value="{{ request('due_to') }}"></label>
+            @endif
             @foreach ($definition['fields'] as $filterKey => $filterMeta)
                 @if ($filterMeta['type'] === 'relation')
                     <select class="form-control" name="{{ $filterKey }}" aria-label="{{ $filterMeta['label'] }}"><option value="">{{ $filterMeta['label'] }} : tous</option>@foreach ($lookups[$filterKey] as $optionId => $optionLabel)<option value="{{ $optionId }}" @selected((string) request($filterKey) === (string) $optionId)>{{ $optionLabel }}</option>@endforeach</select>

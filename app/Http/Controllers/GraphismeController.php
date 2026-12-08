@@ -50,6 +50,14 @@ class GraphismeController extends Controller
                 $query->where($field, $request->input($field));
             }
         }
+        if (isset($definition['fields']['due_date'])) {
+            if ($request->filled('due_from')) {
+                $query->whereDate('due_date', '>=', $request->input('due_from'));
+            }
+            if ($request->filled('due_to')) {
+                $query->whereDate('due_date', '<=', $request->input('due_to'));
+            }
+        }
         if ($request->boolean('overdue') && isset($definition['fields']['due_date'])) {
             $query->whereDate('due_date', '<', today());
             if (isset($definition['fields']['status'])) {
@@ -86,15 +94,16 @@ class GraphismeController extends Controller
     {
         $collected = DB::table('gfx_payments')->sum('amount');
         $billed = DB::table('gfx_invoices')->where('status', 'issued')->sum('amount');
+        $collectedOnIssued = DB::table('gfx_payments')->join('gfx_invoices', 'gfx_invoices.id', '=', 'gfx_payments.invoice_id')->where('gfx_invoices.status', 'issued')->sum('gfx_payments.amount');
         $kpis = [
             ['Projets en création', DB::table('gfx_projects')->where('status', 'design')->count(), 'projects', ['status' => 'design']],
             ['Maquettes à valider', DB::table('gfx_designs')->where('status', 'review')->count(), 'designs', ['status' => 'review']],
             ['Versions à valider', DB::table('gfx_revisions')->where('status', 'review')->count(), 'revisions', ['status' => 'review']],
             ['Retours ouverts', DB::table('gfx_feedback')->where('status', 'open')->count(), 'feedback', ['status' => 'open']],
-            ['Tâches en retard', DB::table('gfx_tasks')->whereDate('due_date', '<', today())->where('status', '!=', 'done')->count(), 'tasks', ['overdue' => 1]],
+            ['Tâches en retard', DB::table('gfx_tasks')->whereDate('due_date', '<', today())->whereNotIn('status', ['done', 'completed', 'cancelled', 'accepted', 'lost', 'won', 'expired', 'rejected'])->count(), 'tasks', ['overdue' => 1]],
             ['Livrables à valider', DB::table('gfx_deliverables')->where('status', 'review')->count(), 'deliverables', ['status' => 'review']],
             ['Encaissements (FCFA)', number_format((float) $collected, 0, ',', ' '), 'payments', []],
-            ['Reste à encaisser (FCFA)', number_format(max(0, (float) $billed - (float) $collected), 0, ',', ' '), 'invoices', ['unpaid' => 1]],
+            ['Reste à encaisser (FCFA)', number_format(max(0, (float) $billed - (float) $collectedOnIssued), 0, ',', ' '), 'invoices', ['unpaid' => 1]],
         ];
         return view('back.graphisme.dashboard', [
             'kpis' => $kpis, 'modules' => config('graphisme.modules'),
@@ -107,6 +116,12 @@ class GraphismeController extends Controller
     public function index(Request $request, string $module)
     {
         $definition = $this->definition($module);
+        if (isset($definition['fields']['due_date'])) {
+            $request->validate([
+                'due_from' => ['nullable', 'date'],
+                'due_to' => ['nullable', 'date', 'after_or_equal:due_from'],
+            ]);
+        }
         $records = $this->query($request, $module)->orderByDesc('id')->paginate(20)->withQueryString();
 
         return view('back.graphisme.index', compact('module', 'definition', 'records') + ['lookups' => $this->lookups($definition)]);

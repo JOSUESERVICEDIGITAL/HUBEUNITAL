@@ -4,6 +4,10 @@
 
 @if ($quickLinkPage->slug === 'about')
     @include('fronto.quick-links.about')
+@elseif ($quickLinkPage->slug === 'privacy-policy')
+    @include('fronto.quick-links.privacy-policy')
+@elseif ($quickLinkPage->slug === 'terms-and-conditions')
+    @include('fronto.quick-links.terms-and-conditions')
 @else
 @section('main_section')
 <div class="container-fluid py-3">

@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(ChamberCategorySeeder::class);
         $this->call(AboutQuickLinkPageSeeder::class);
+        $this->call(PrivacyPolicyQuickLinkPageSeeder::class);
+        $this->call(TermsConditionsQuickLinkPageSeeder::class);
 
         // User::factory(10)->create();
 

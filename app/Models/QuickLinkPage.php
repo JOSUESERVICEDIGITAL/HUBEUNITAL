@@ -11,6 +11,8 @@ class QuickLinkPage extends Model
         'content',
         'is_published',
         'about_data',
+        'privacy_data',
+        'terms_data',
         'business_plan_path',
     ];
 
@@ -19,6 +21,8 @@ class QuickLinkPage extends Model
         return [
             'is_published' => 'boolean',
             'about_data' => 'array',
+            'privacy_data' => 'array',
+            'terms_data' => 'array',
         ];
     }
 

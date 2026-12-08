@@ -49,6 +49,14 @@ class JuridiqueController extends Controller
                 $query->where($field, $request->input($field));
             }
         }
+        if (isset($definition['fields']['due_date'])) {
+            if ($request->filled('due_from')) {
+                $query->whereDate('due_date', '>=', $request->input('due_from'));
+            }
+            if ($request->filled('due_to')) {
+                $query->whereDate('due_date', '<=', $request->input('due_to'));
+            }
+        }
         if ($request->boolean('overdue') && isset($definition['fields']['due_date'])) {
             $query->whereDate('due_date', '<', today('Africa/Ouagadougou'));
             if (isset($definition['fields']['status'])) {
@@ -81,6 +89,12 @@ class JuridiqueController extends Controller
     public function index(Request $request, string $module)
     {
         $definition = $this->definition($module);
+        if (isset($definition['fields']['due_date'])) {
+            $request->validate([
+                'due_from' => ['nullable', 'date'],
+                'due_to' => ['nullable', 'date', 'after_or_equal:due_from'],
+            ]);
+        }
         $records = $this->query($request, $module)->orderByDesc('id')->paginate(20)->withQueryString();
 
         return view('back.juridique.index', compact('module', 'definition', 'records') + ['lookups' => $this->lookups($definition)]);

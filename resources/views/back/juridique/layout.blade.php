@@ -2,8 +2,9 @@
 @section('title', 'Juridique — EUNITAL CRM')
 @section('dashboard-header')
 <link rel="stylesheet" href="{{ asset('back_auth/assets/css/engineering.css') }}?v={{ filemtime(public_path('back_auth/assets/css/engineering.css')) }}">
+<link rel="stylesheet" href="{{ asset('back_auth/assets/css/juridique-crm.css') }}?v={{ filemtime(public_path('back_auth/assets/css/juridique-crm.css')) }}">
 <div class="eng-heading">
-    <div><a href="{{ route('chambers.show', 'juridique') }}">Chambres / Juridique</a><h1>@yield('crm-title', 'Pilotage de la chambre')</h1><p>Identité visuelle, maquettes, corrections et fichiers finaux · Montants en FCFA</p></div>
+    <div><a href="{{ route('chambers.show', 'juridique') }}">Chambres / Juridique</a><h1>@yield('crm-title', 'Pilotage de la chambre')</h1><p>Contrats, formalités, conformité, propriété intellectuelle et coordination juridique.</p></div>
     <a class="btn btn-outline-secondary" href="{{ route('chambers.show', 'juridique') }}">Statut de la chambre</a>
 </div>
 @endsection

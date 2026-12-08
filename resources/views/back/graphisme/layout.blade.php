@@ -2,6 +2,7 @@
 @section('title', 'Graphisme — EUNITAL CRM')
 @section('dashboard-header')
 <link rel="stylesheet" href="{{ asset('back_auth/assets/css/engineering.css') }}?v={{ filemtime(public_path('back_auth/assets/css/engineering.css')) }}">
+<link rel="stylesheet" href="{{ asset('back_auth/assets/css/graphisme-crm.css') }}?v={{ filemtime(public_path('back_auth/assets/css/graphisme-crm.css')) }}">
 <div class="eng-heading">
     <div><a href="{{ route('chambers.show', 'graphisme') }}">Chambres / Graphisme</a><h1>@yield('crm-title', 'Pilotage de la chambre')</h1><p>Identité visuelle, maquettes, corrections et fichiers finaux · Montants en FCFA</p></div>
     <a class="btn btn-outline-secondary" href="{{ route('chambers.show', 'graphisme') }}">Statut de la chambre</a>

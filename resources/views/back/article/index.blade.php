@@ -36,7 +36,7 @@
                         </thead>
                         <tbody>
                           
-                            @foreach ($articles as $article)
+                            @forelse ($articles as $article)
                                 <tr>
                                     <td> ACT-000{{ $article->id }}</td>
                                     <td>{{ $article->title }}</td>
@@ -107,7 +107,9 @@
                                         </div>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="10" class="text-center text-muted py-4">Aucune activité à afficher pour ce compte. Les administrateurs et superadministrateurs voient toutes les activités ; les autres comptes voient celles dont ils sont l’auteur.</td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

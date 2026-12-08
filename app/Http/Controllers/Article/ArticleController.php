@@ -17,11 +17,14 @@ class ArticleController extends Controller
      */
     public function index()
     {
-        if (Auth::user()->role == 'admin'){
-            $articles = Article::all();
-        }else{
-            $articles = Article::where('author_id', Auth::user()->id)->get();
+        $user = Auth::user();
+        $articlesQuery = Article::with(['category', 'author'])->orderByDesc('created_at');
+
+        if (! in_array(strtolower($user->role), ['admin', 'superadmin'], true)) {
+            $articlesQuery->where('author_id', $user->id);
         }
+
+        $articles = $articlesQuery->get();
 
         return view('back.article.index', compact('articles'));
     }

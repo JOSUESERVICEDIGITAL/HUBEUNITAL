@@ -80,6 +80,84 @@
         @if ($quickLinkPage->is_published)<a class="btn btn-outline-secondary ml-2" href="{{ route('quick-links.show', $quickLinkPage) }}" target="_blank" rel="noopener">Voir la page publique</a>@endif
     </form>
 </div></div>
+@elseif ($quickLinkPage->slug === 'privacy-policy')
+@php
+    $privacy = $quickLinkPage->privacy_data ?? [];
+    $privacyFields = [
+        'tagline' => ['Accroche', 2, 180],
+        'intro' => ['Introduction', 5, 3000],
+        'controller' => ['Responsable du traitement', 5, 2000],
+        'data_collected' => ['Informations collectées', 8, 5000],
+        'purposes' => ['Finalités des traitements', 6, 5000],
+        'legal_basis' => ['Bases et autorisations', 5, 4000],
+        'sharing' => ['Destinataires et partage', 5, 4000],
+        'retention' => ['Durées de conservation', 5, 4000],
+        'security' => ['Sécurité des informations', 5, 4000],
+        'cookies' => ['Cookies et navigation', 5, 4000],
+        'rights' => ['Droits des personnes', 6, 5000],
+        'contact' => ['Contact confidentialité', 4, 2000],
+        'last_updated' => ['Date de mise à jour affichée', 1, 80],
+    ];
+@endphp
+<div class="row"><div class="col-12 col-xl-10">
+    @if (session('success')) <div class="alert alert-success" role="status">{{ session('success') }}</div> @endif
+    @if ($errors->any()) <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
+    <div class="alert alert-info">Les champs ci-dessous alimentent la page publique avec le gabarit EUNITAL. Vérifiez que les pratiques décrites correspondent aux services réellement activés avant publication.</div>
+    <form method="POST" action="{{ route('admin.quick-links.update', $quickLinkPage) }}">
+        @csrf @method('PUT')
+        <div class="card mb-4"><div class="card-header"><strong>Publication et identité de la page</strong></div><div class="card-body">
+            <div class="form-group"><label for="privacy_title">Titre public</label><input id="privacy_title" class="form-control" name="title" maxlength="120" value="{{ old('title', $quickLinkPage->title) }}" required></div>
+            <input type="hidden" name="is_published" value="0"><div class="form-check"><input type="checkbox" class="form-check-input" id="privacy_published" name="is_published" value="1" @checked(old('is_published', $quickLinkPage->is_published) == 1)><label class="form-check-label" for="privacy_published">Publier cette page dans le footer « Quick Links »</label></div>
+            <input type="hidden" name="content" value="{{ old('content', $quickLinkPage->content) }}">
+        </div></div>
+        <div class="card mb-4"><div class="card-header"><strong>Contenu de la politique de confidentialité</strong></div><div class="card-body">
+            @foreach ($privacyFields as $key => [$label, $rows, $maxLength])
+                <div class="form-group"><label for="privacy_{{ $key }}">{{ $label }}</label><textarea id="privacy_{{ $key }}" class="form-control" rows="{{ $rows }}" maxlength="{{ $maxLength }}" name="privacy_data[{{ $key }}]">{{ old('privacy_data.'.$key, $privacy[$key] ?? '') }}</textarea>@error('privacy_data.'.$key)<small class="text-danger">{{ $message }}</small>@enderror</div>
+            @endforeach
+        </div></div>
+        <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+        @if ($quickLinkPage->is_published)<a class="btn btn-outline-secondary ml-2" href="{{ route('quick-links.show', $quickLinkPage) }}" target="_blank" rel="noopener">Voir la page publique</a>@endif
+    </form>
+</div></div>
+@elseif ($quickLinkPage->slug === 'terms-and-conditions')
+@php
+    $terms = $quickLinkPage->terms_data ?? [];
+    $termsFields = [
+        'tagline' => ['Accroche', 2, 180],
+        'intro' => ['Introduction', 5, 3000],
+        'scope' => ['Champ d’application', 5, 4000],
+        'services' => ['Services et disponibilité', 5, 5000],
+        'account' => ['Comptes et accès', 5, 4000],
+        'user_conduct' => ['Règles d’utilisation', 7, 5000],
+        'orders_payments' => ['Devis, commandes et paiements', 6, 5000],
+        'intellectual_property' => ['Propriété intellectuelle', 5, 4000],
+        'liability' => ['Disponibilité et responsabilité', 6, 4000],
+        'external_services' => ['Liens et services tiers', 4, 3000],
+        'changes' => ['Mise à jour des conditions', 4, 3000],
+        'contact' => ['Contact', 4, 2000],
+        'effective_date' => ['Date de mise à jour affichée', 1, 80],
+    ];
+@endphp
+<div class="row"><div class="col-12 col-xl-10">
+    @if (session('success')) <div class="alert alert-success" role="status">{{ session('success') }}</div> @endif
+    @if ($errors->any()) <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
+    <div class="alert alert-info">Les champs ci-dessous alimentent la page publique avec le gabarit EUNITAL. Adaptez les modalités aux conditions réellement proposées pour chaque service.</div>
+    <form method="POST" action="{{ route('admin.quick-links.update', $quickLinkPage) }}">
+        @csrf @method('PUT')
+        <div class="card mb-4"><div class="card-header"><strong>Publication et identité de la page</strong></div><div class="card-body">
+            <div class="form-group"><label for="terms_title">Titre public</label><input id="terms_title" class="form-control" name="title" maxlength="120" value="{{ old('title', $quickLinkPage->title) }}" required></div>
+            <input type="hidden" name="is_published" value="0"><div class="form-check"><input type="checkbox" class="form-check-input" id="terms_published" name="is_published" value="1" @checked(old('is_published', $quickLinkPage->is_published) == 1)><label class="form-check-label" for="terms_published">Publier cette page dans le footer « Quick Links »</label></div>
+            <input type="hidden" name="content" value="{{ old('content', $quickLinkPage->content) }}">
+        </div></div>
+        <div class="card mb-4"><div class="card-header"><strong>Contenu des conditions d’utilisation</strong></div><div class="card-body">
+            @foreach ($termsFields as $key => [$label, $rows, $maxLength])
+                <div class="form-group"><label for="terms_{{ $key }}">{{ $label }}</label><textarea id="terms_{{ $key }}" class="form-control" rows="{{ $rows }}" maxlength="{{ $maxLength }}" name="terms_data[{{ $key }}]">{{ old('terms_data.'.$key, $terms[$key] ?? '') }}</textarea>@error('terms_data.'.$key)<small class="text-danger">{{ $message }}</small>@enderror</div>
+            @endforeach
+        </div></div>
+        <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+        @if ($quickLinkPage->is_published)<a class="btn btn-outline-secondary ml-2" href="{{ route('quick-links.show', $quickLinkPage) }}" target="_blank" rel="noopener">Voir la page publique</a>@endif
+    </form>
+</div></div>
 @else
 <div class="row">
     <div class="col-lg-10">
