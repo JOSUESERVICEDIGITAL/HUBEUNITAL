@@ -1,6 +1,6 @@
 @extends('fronto.app')
 
-@section('title', 'CEI - Detail')
+@section('title', 'EUNITAL - Detail')
 
 @section('breaking_news')
 <!-- Breaking News Start -->

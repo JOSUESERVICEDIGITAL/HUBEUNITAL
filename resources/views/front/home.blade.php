@@ -1,6 +1,6 @@
 @extends('front.app')
 
-@section('title', 'CEI - Accueil')
+@section('title', 'EUNITAL - Accueil')
 @section('breaking_news')
 <div class="container-fluid bg-dark py-3 mb-3">
     <div class="container">

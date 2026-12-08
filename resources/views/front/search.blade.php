@@ -1,5 +1,5 @@
 @extends('front.app')
-@section('title', 'CEI - Recherche')
+@section('title', 'EUNITAL - Recherche')
 
 @section('main_section')
     

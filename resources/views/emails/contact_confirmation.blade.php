@@ -2,12 +2,12 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Confirmation de contact - CEI</title>
+    <title>Confirmation de contact - EUNITAL</title>
 </head>
 <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px;">
     <div style="max-width: 600px; margin: auto; background-color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
         <div style="text-align: center; margin-bottom: 30px;">
-<img src="{{ asset('assets/front/img/' . $global_settings->logo) }}" alt="Logo CEI" style="max-height: 60px;">
+<img src="{{ asset('assets/front/img/' . $global_settings->logo) }}" alt="Logo EUNITAL" style="max-height: 60px;">
         </div>
 
         <h2 style="color: #d0021b; margin-bottom: 10px;">Bonjour {{ $name }},</h2>
@@ -27,7 +27,7 @@
 
         <p style="font-size: 14px; color: #666;">
             Cordialement,<br>
-            <strong>L'équipe du CEI</strong>
+            <strong>L'équipe d'EUNITAL</strong>
         </p>
     </div>
 </body>

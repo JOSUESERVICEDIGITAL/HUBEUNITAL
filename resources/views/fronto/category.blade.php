@@ -1,6 +1,6 @@
 @extends('fronto.app')
 
-@section('title', 'CEI - Chambres')
+@section('title', 'EUNITAL - Chambres')
 
 
 @section('main_section')

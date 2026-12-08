@@ -82,7 +82,7 @@
 
 <div class="container-fluid py-4 px-sm-3 px-md-5" style="background: #111111">
   <p class="m-0 text-center">
-    CEI &copy; <a href="#">{{ $global_settings->web_site_name }}</a> 2025 . Tout droit reservé.
+    EUNITAL &copy; <a href="#">{{ $global_settings->web_site_name }}</a> 2025 . Tout droit reservé.
     Conçu et développé par  <a href="https://josueservicedigital.com">josueservicedigital</a><br />
   </p>
 </div> -->

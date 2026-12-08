@@ -25,7 +25,7 @@
             max-height: 60px;
         }
         h1 {
-            color: #d0021b; /* rouge CEI */
+            color: #d0021b; /* rouge EUNITAL */
             text-align: center;
             margin-bottom: 20px;
         }
@@ -57,13 +57,13 @@
 <body>
     <div class="container">
 
-        <!-- Logo CEI -->
+        <!-- Logo EUNITAL -->
         <div class="logo">
-            <img src="{{ asset('assets/front/img/' . $global_settings->logo) }}" alt="Logo CEI">
+            <img src="{{ asset('assets/front/img/' . $global_settings->logo) }}" alt="Logo EUNITAL">
         </div>
 
         <h1>Bienvenue au Comité d’Entraide International</h1>
-        <h2>Le CEI vérifie votre adresse e-mail</h2>
+        <h2>EUNITAL vérifie votre adresse e-mail</h2>
 
         <p>Bonjour {{ $user->name }},</p>
 
@@ -77,7 +77,7 @@
         <p>❗ Si vous n'avez pas demandé ce code, vous pouvez ignorer ce message.</p>
 
         <div class="footer">
-            — L’équipe CEI<br>
+            — L’équipe EUNITAL<br>
             <em>Comité d’Entraide International</em>
         </div>
     </div>
