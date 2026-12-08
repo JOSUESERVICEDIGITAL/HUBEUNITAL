@@ -56,6 +56,16 @@ class DevelopmentController extends Controller
                 $query->where($field, $request->input($field));
             }
         }
+        if (isset($definition['fields']['due_date'])) {
+            if ($request->filled('due_from')) $query->whereDate('due_date', '>=', $request->input('due_from'));
+            if ($request->filled('due_to')) $query->whereDate('due_date', '<=', $request->input('due_to'));
+        }
+        if ($module === 'tasks' && $request->boolean('workload')) {
+            $query->whereIn('status', ['todo', 'active', 'review', 'blocked']);
+        }
+        if ($module === 'incidents' && $request->boolean('open')) {
+            $query->whereIn('status', ['open', 'investigating', 'mitigated']);
+        }
         if ($request->boolean('overdue') && isset($definition['fields']['due_date'])) {
             $query->whereDate('due_date', '<', today())->whereNotIn('status', ['done', 'completed', 'resolved', 'closed', 'cancelled', 'accepted', 'deployed']);
         }
@@ -125,11 +135,11 @@ class DevelopmentController extends Controller
         $kpis = [
             ['Projets en développement', DB::table('dev_projects')->where('status', 'active')->count(), 'projects', ['status' => 'active']],
             ['Exigences en réalisation', DB::table('dev_requirements')->where('status', 'in_progress')->count(), 'requirements', ['status' => 'in_progress']],
-            ['Tâches en cours', DB::table('dev_tasks')->whereIn('status', ['todo', 'active', 'review', 'blocked'])->count(), 'tasks', []],
+            ['Tâches en cours', DB::table('dev_tasks')->whereIn('status', ['todo', 'active', 'review', 'blocked'])->count(), 'tasks', ['workload' => 1]],
             ['Tâches en retard', DB::table('dev_tasks')->whereDate('due_date', '<', today())->whereNotIn('status', ['done', 'cancelled'])->count(), 'tasks', ['overdue' => 1]],
             ['Livrables à valider', DB::table('dev_deliverables')->where('status', 'review')->count(), 'deliverables', ['status' => 'review']],
             ['Déploiements échoués', DB::table('dev_deployments')->where('status', 'failed')->count(), 'deployments', ['status' => 'failed']],
-            ['Incidents ouverts', DB::table('dev_incidents')->whereIn('status', ['open', 'investigating', 'mitigated'])->count(), 'incidents', []],
+            ['Incidents ouverts', DB::table('dev_incidents')->whereIn('status', ['open', 'investigating', 'mitigated'])->count(), 'incidents', ['open' => 1]],
             ['Maintenances actives', DB::table('dev_maintenance')->where('status', 'in_progress')->count(), 'maintenance', ['status' => 'in_progress']],
         ];
         return view('back.development.dashboard', [
@@ -144,6 +154,12 @@ class DevelopmentController extends Controller
     public function index(Request $request, string $module)
     {
         $definition = $this->definition($module);
+        if (isset($definition['fields']['due_date'])) {
+            $request->validate([
+                'due_from' => ['nullable', 'date'],
+                'due_to' => ['nullable', 'date', 'after_or_equal:due_from'],
+            ]);
+        }
         $records = $this->query($request, $module)->orderByDesc('id')->paginate(20)->withQueryString();
         return view('back.development.index', compact('module', 'definition', 'records') + ['lookups' => $this->lookups($definition)]);
     }
@@ -240,6 +256,12 @@ class DevelopmentController extends Controller
     public function export(Request $request, string $module)
     {
         $definition = $this->definition($module);
+        if (isset($definition['fields']['due_date'])) {
+            $request->validate([
+                'due_from' => ['nullable', 'date'],
+                'due_to' => ['nullable', 'date', 'after_or_equal:due_from'],
+            ]);
+        }
         $lookups = $this->lookups($definition);
         return response()->streamDownload(function () use ($request, $module, $definition, $lookups) {
             $output = fopen('php://output', 'w');

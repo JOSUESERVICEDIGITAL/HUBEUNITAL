@@ -4,16 +4,25 @@
 <div class="eng-panel">
     <div class="eng-toolbar">
         <form method="GET">
-            <input class="form-control" name="q" value="{{ request('q') }}" placeholder="Rechercher...">
-            @foreach (['status','project_id','sprint_id','priority','severity','environment','kind'] as $filter)
+            <input class="form-control" name="q" value="{{ request('q') }}" placeholder="Rechercher..." aria-label="Rechercher dans {{ mb_strtolower($definition['label']) }}">
+            @foreach (['status','project_id','sprint_id','assignee_id','owner_id','user_id','priority','severity','environment','kind'] as $filter)
                 @if(isset($definition['fields'][$filter]))
                     @if(($definition['fields'][$filter]['type'] ?? null) === 'select')
-                        <select class="form-control" name="{{ $filter }}"><option value="">Tous les statuts</option>@foreach($definition['fields'][$filter]['options'] as $value => $label)<option value="{{ $value }}" @selected(request($filter)==$value)>{{ $label }}</option>@endforeach</select>
+                        <select class="form-control" name="{{ $filter }}" aria-label="{{ $definition['fields'][$filter]['label'] }}"><option value="">Tous · {{ $definition['fields'][$filter]['label'] }}</option>@foreach($definition['fields'][$filter]['options'] as $value => $label)<option value="{{ $value }}" @selected(request($filter)==$value)>{{ $label }}</option>@endforeach</select>
+                    @elseif(($definition['fields'][$filter]['type'] ?? null) === 'relation' && isset($lookups[$filter]))
+                        <select class="form-control" name="{{ $filter }}" aria-label="{{ $definition['fields'][$filter]['label'] }}"><option value="">Tous · {{ $definition['fields'][$filter]['label'] }}</option>@foreach($lookups[$filter] as $value => $label)<option value="{{ $value }}" @selected((string) request($filter)===(string) $value)>{{ $label }}</option>@endforeach</select>
                     @endif
                 @endif
             @endforeach
+            @if(isset($definition['fields']['due_date']))
+                <label class="development-date-filter"><span>Échéance du</span><input class="form-control" type="date" name="due_from" value="{{ request('due_from') }}"></label>
+                <label class="development-date-filter"><span>Au</span><input class="form-control" type="date" name="due_to" value="{{ request('due_to') }}"></label>
+            @endif
             @if(isset($definition['fields']['due_date']))<label><input type="checkbox" name="overdue" value="1" @checked(request('overdue'))> En retard</label>@endif
+            @if(request()->boolean('workload'))<input type="hidden" name="workload" value="1"><span class="eng-badge">À traiter</span>@endif
+            @if(request()->boolean('open'))<input type="hidden" name="open" value="1"><span class="eng-badge">Incidents ouverts</span>@endif
             <button class="btn btn-primary">Filtrer</button>
+            <a href="{{ route('development.index', $module) }}">Réinitialiser</a>
         </form>
         <div class="eng-actions"><a class="btn btn-outline-secondary" href="{{ route('development.export', ['module' => $module]) }}?{{ http_build_query(request()->except('page')) }}">Exporter CSV</a>@if($module !== 'team' || auth()->user()->role === 'admin' || auth()->user()->role === 'superadmin')<a class="btn btn-primary" href="{{ route('development.create', $module) }}">+ Ajouter</a>@endif</div>
     </div>

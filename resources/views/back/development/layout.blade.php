@@ -2,6 +2,7 @@
 @section('title', 'Développement — EUNITAL CRM')
 @section('dashboard-header')
 <link rel="stylesheet" href="{{ asset('back_auth/assets/css/engineering.css') }}?v={{ filemtime(public_path('back_auth/assets/css/engineering.css')) }}">
+<link rel="stylesheet" href="{{ asset('back_auth/assets/css/development-crm.css') }}?v={{ filemtime(public_path('back_auth/assets/css/development-crm.css')) }}">
 <div class="eng-heading">
     <div><a href="{{ route('chambers.show', 'developpement') }}">Chambres / Développement</a><h1>@yield('crm-title', 'Pilotage du développement')</h1><p>Produits, versions, livrables, déploiements et maintenance</p></div>
     <a class="btn btn-outline-secondary" href="{{ route('chambers.show', 'developpement') }}">Statut de la chambre</a>
