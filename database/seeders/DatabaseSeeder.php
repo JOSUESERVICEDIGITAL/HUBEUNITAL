@@ -41,5 +41,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([ChamberSeeder::class, EngineeringArticleSeeder::class, MarketingSeeder::class, StudioSeeder::class, GraphismeSeeder::class, JuridiqueArticleSeeder::class, RhSeeder::class, CommercialSeeder::class, MissingChamberArticlesSeeder::class]);
+        $this->call(ServicesQuickLinkPageSeeder::class);
     }
 }

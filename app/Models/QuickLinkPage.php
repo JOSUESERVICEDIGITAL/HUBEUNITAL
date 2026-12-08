@@ -13,6 +13,7 @@ class QuickLinkPage extends Model
         'about_data',
         'privacy_data',
         'terms_data',
+        'services_data',
         'business_plan_path',
     ];
 
@@ -23,6 +24,7 @@ class QuickLinkPage extends Model
             'about_data' => 'array',
             'privacy_data' => 'array',
             'terms_data' => 'array',
+            'services_data' => 'array',
         ];
     }
 

@@ -1,7 +1,7 @@
 @extends('back.rh.layout')
 @section('crm-title', 'Tableau de bord RH')
 @section('crm-content')
-<div class="eng-grid">@foreach ($stats as $label => $value)<div class="eng-kpi"><span>{{ $label }}</span><strong>{{ $value }}</strong></div>@endforeach</div>
+<div class="eng-grid">@foreach ($stats as $stat)<a class="eng-kpi" href="{{ route('rh.index', array_merge(['module' => $stat['module']], $stat['filters'])) }}"><span>{{ $stat['label'] }}</span><strong>{{ $stat['value'] }}</strong><span>Consulter les dossiers →</span></a>@endforeach</div>
 <div class="eng-panel"><h2>Le parcours de chaque collaborateur</h2><p>Candidature, intégration, affectations, contrats, assiduité, développement des compétences et départ : la Chambre RH coordonne le suivi humain et administratif de l’ensemble du personnel d’EUNITAL.</p><p>Elle accompagne les commerciaux, développeurs, ingénieurs, graphistes, formateurs, secrétaires et tous les collaborateurs des chambres actuelles et futures.</p></div>
 @foreach (config('rh.groups') as $group => $label)
     @php($items = array_filter($navigation, fn ($item) => $item['group'] === $group))

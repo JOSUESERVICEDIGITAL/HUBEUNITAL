@@ -37,6 +37,9 @@ class QuickLinkPageController extends Controller
         if ($quickLinkPage->slug === 'terms-and-conditions') {
             return $this->updateTerms($request, $quickLinkPage);
         }
+        if ($quickLinkPage->slug === 'services') {
+            return $this->updateServices($request, $quickLinkPage);
+        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:120'],
@@ -192,6 +195,59 @@ class QuickLinkPageController extends Controller
         $page->save();
 
         return redirect()->route('admin.quick-links.edit', $page)->with('success', 'La page Terms & Conditions a été mise à jour.');
+    }
+
+    private function updateServices(Request $request, QuickLinkPage $page): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'content' => ['nullable', 'string', 'max:50000'],
+            'is_published' => ['required', 'boolean'],
+            'services_data.tagline' => ['nullable', 'string', 'max:180'],
+            'services_data.intro' => ['nullable', 'string', 'max:3000'],
+            'services_data.purpose' => ['nullable', 'string', 'max:2000'],
+            'services_data.cards' => ['required', 'array', 'size:15'],
+            'services_data.cards.*.name' => ['required', 'string', 'max:120'],
+            'services_data.cards.*.summary' => ['required', 'string', 'max:500'],
+            'services_data.cards.*.is_visible' => ['required', 'boolean'],
+            'services_page_image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:12288'],
+            'remove_services_page_image' => ['nullable', 'boolean'],
+            'service_images' => ['nullable', 'array'],
+            'service_images.*' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
+            'remove_service_images' => ['nullable', 'array'],
+            'remove_service_images.*' => ['nullable', 'boolean'],
+        ]);
+
+        $data = $page->services_data ?? [];
+        $data = array_merge($data, $validated['services_data'] ?? []);
+        $cards = $data['cards'] ?? [];
+        $oldCards = $page->services_data['cards'] ?? [];
+        foreach ($cards as $index => &$card) {
+            $card = array_merge($oldCards[$index] ?? [], $card);
+            $upload = $request->file('service_images.'.$index);
+            $remove = $request->boolean('remove_service_images.'.$index);
+            if ($upload || $remove) {
+                if (!empty($oldCards[$index]['image_path'])) Storage::disk('public')->delete($oldCards[$index]['image_path']);
+                $card['image_path'] = $upload ? $upload->store('services/chambers', 'public') : null;
+            }
+        }
+        unset($card);
+        $data['cards'] = array_values($cards);
+        if ($request->hasFile('services_page_image') || $request->boolean('remove_services_page_image')) {
+            $oldHero = $page->services_data['hero_image_path'] ?? null;
+            if ($oldHero) Storage::disk('public')->delete($oldHero);
+            $data['hero_image_path'] = $request->hasFile('services_page_image')
+                ? $request->file('services_page_image')->store('services/page', 'public')
+                : null;
+        }
+
+        $page->title = $validated['title'];
+        $page->content = $validated['content'] ?? null;
+        $page->is_published = $validated['is_published'];
+        $page->services_data = $data;
+        $page->save();
+
+        return redirect()->route('admin.quick-links.edit', $page)->with('success', 'La page Services a été mise à jour.');
     }
 
     public function businessPlanPreview(QuickLinkPage $quickLinkPage): StreamedResponse

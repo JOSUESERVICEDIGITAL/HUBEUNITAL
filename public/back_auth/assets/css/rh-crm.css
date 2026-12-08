@@ -1,0 +1,114 @@
+.eng-crm {
+    --rh-ink: #153f46;
+    --rh-muted: #526e73;
+    color: var(--rh-ink);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.eng-crm :is(input, select, textarea, button, .btn) {
+    font: inherit;
+}
+
+.eng-crm :is(input, select, textarea):focus-visible,
+.eng-crm a:focus-visible,
+.eng-crm button:focus-visible {
+    outline: 3px solid #00a0aa66;
+    outline-offset: 2px;
+}
+
+.eng-crm .eng-nav {
+    scrollbar-width: thin;
+}
+
+.eng-crm .eng-toolbar {
+    align-items: flex-end;
+}
+
+.eng-crm .eng-toolbar form {
+    flex: 1 1 640px;
+}
+
+.eng-crm .rh-date-filter {
+    display: grid;
+    gap: 4px;
+    color: var(--rh-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.eng-crm .rh-date-filter .form-control {
+    min-width: 150px;
+}
+
+.eng-crm .eng-kpi:focus-visible {
+    outline: 3px solid #00a0aa66;
+    outline-offset: 3px;
+}
+
+.eng-crm .eng-table td,
+.eng-crm .eng-table th {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .eng-heading {
+        align-items: flex-start;
+    }
+
+    .eng-heading > a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .eng-crm .eng-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-right: -12px;
+        padding: 10px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .eng-crm .eng-nav a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .eng-crm .eng-toolbar,
+    .eng-crm .eng-toolbar form,
+    .eng-crm .eng-toolbar .eng-actions {
+        width: 100%;
+    }
+
+    .eng-crm .eng-toolbar form > *,
+    .eng-crm .eng-toolbar .eng-actions > * {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .eng-crm .rh-date-filter .form-control {
+        width: 100%;
+    }
+
+    .eng-crm .eng-panel {
+        padding: 16px;
+    }
+
+    .eng-crm .eng-kpi {
+        padding: 18px;
+    }
+
+    .eng-crm .eng-kpi strong {
+        font-size: 26px;
+        overflow-wrap: anywhere;
+    }
+
+    .eng-crm .eng-table {
+        min-width: 680px;
+    }
+
+    .eng-crm .eng-form,
+    .eng-crm .eng-fields {
+        grid-template-columns: 1fr;
+    }
+}

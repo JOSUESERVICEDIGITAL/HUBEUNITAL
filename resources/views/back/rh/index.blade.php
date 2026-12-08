@@ -3,13 +3,19 @@
 @section('crm-content')
 <div class="eng-panel">
     <div class="eng-toolbar">
-        <form method="GET"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Rechercher…" aria-label="Rechercher">
+        <form method="GET"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Rechercher…" aria-label="Rechercher dans {{ mb_strtolower($definition['label']) }}">
             @foreach ($definition['fields'] as $key => $meta)
                 @if (in_array($meta['type'], ['select', 'relation']))
                     <select name="{{ $key }}" class="form-control" aria-label="{{ $meta['label'] }}"><option value="">{{ $meta['label'] }} : tous</option>
                     @foreach ($meta['type'] === 'select' ? $meta['options'] : $lookups[$key] as $id => $label)<option value="{{ $id }}" @selected((string) request($key) === (string) $id)>{{ $label }}</option>@endforeach</select>
                 @endif
             @endforeach
+            @if ($dateFilterField)
+                <label class="rh-date-filter"><span>{{ $definition['fields'][$dateFilterField]['label'] }} · du</span><input name="date_from" type="date" class="form-control" value="{{ request('date_from') }}"></label>
+                <label class="rh-date-filter"><span>Au</span><input name="date_to" type="date" class="form-control" value="{{ request('date_to') }}"></label>
+            @endif
+            @if (request()->boolean('expiring'))<input type="hidden" name="expiring" value="1"><span class="eng-badge">Échéance sous 30 jours</span>@endif
+            @if (request()->boolean('covered'))<input type="hidden" name="covered" value="1"><span class="eng-badge">Rattachés à une chambre</span>@endif
             <button class="btn btn-primary">Filtrer</button><a href="{{ route('rh.index', $module) }}">Réinitialiser</a>
         </form>
         <div class="eng-actions">

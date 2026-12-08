@@ -8,6 +8,8 @@
     @include('fronto.quick-links.privacy-policy')
 @elseif ($quickLinkPage->slug === 'terms-and-conditions')
     @include('fronto.quick-links.terms-and-conditions')
+@elseif ($quickLinkPage->slug === 'services')
+    @include('fronto.quick-links.services')
 @else
 @section('main_section')
 <div class="container-fluid py-3">

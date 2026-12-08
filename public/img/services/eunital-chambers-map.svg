@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="map-title map-desc">
+  <title id="map-title">Le Hub EUNITAL et ses quinze chambres</title>
+  <desc id="map-desc">Illustration sombre et dorée avec le Hub EUNITAL au centre et les quinze chambres réparties autour de lui.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fcfc"/><stop offset=".55" stop-color="#eaf7f8"/><stop offset="1" stop-color="#f9fdfd"/></linearGradient>
+    <radialGradient id="hub-fill" cx="35%" cy="25%"><stop stop-color="#42cbd1"/><stop offset=".48" stop-color="#00a2b0"/><stop offset="1" stop-color="#006b76"/></radialGradient>
+    <linearGradient id="node-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e6f4f5"/><stop offset="1" stop-color="#f5fbfb"/></linearGradient>
+    <filter id="soft-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="grid" width="84" height="84" patternUnits="userSpaceOnUse"><path d="M84 0H0V84" fill="none" stroke="#00a2b0" stroke-opacity=".085" stroke-width="1"/></pattern>
+    <g id="node-style"><rect x="-78" y="-42" width="156" height="84" rx="40" fill="url(#node-fill)" stroke="#00a2b0" stroke-opacity=".42"/><circle cy="-15" r="10" fill="none" stroke="#008b98" stroke-width="1.7"/><path d="m-7-15 7-4 7 4-7 4zM-7-15v7l7 4 7-4v-7M0-11v7" fill="none" stroke="#008b98" stroke-width="1.5" stroke-linejoin="round"/></g>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <ellipse cx="800" cy="450" rx="555" ry="336" fill="none" stroke="#00a2b0" stroke-opacity=".25" stroke-width="2"/>
+  <ellipse cx="800" cy="450" rx="490" ry="292" fill="none" stroke="#007f89" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 10"/>
+  <circle cx="800" cy="450" r="212" fill="#00a2b0" opacity=".035"/>
+  <circle cx="800" cy="450" r="160" fill="#00a2b0" opacity=".06"/>
+  <g stroke="#00a2b0" stroke-opacity=".2" stroke-width="1.2">
+    <path d="M800 450 800 114M800 450 1028 148M800 450 1216 229M800 450 1333 348M800 450 1354 485M800 450 1285 615M800 450 1129 716M800 450 916 772M800 450 684 772M800 450 471 716M800 450 315 615M800 450 267 485M800 450 267 348M800 450 384 230M800 450 572 130"/>
+  </g>
+
+  <g filter="url(#soft-shadow)" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="700" letter-spacing=".7">
+    <g transform="translate(800 114)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">INGÉNIERIE</text></g>
+    <g transform="translate(1028 148)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">INNOVATION</text></g>
+    <g transform="translate(1216 229)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">MARKETING</text></g>
+    <g transform="translate(1333 348)"><use href="#node-style"/><text y="24" fill="#0b5560" font-size="10">STUDIO PHOTO</text></g>
+    <g transform="translate(1354 485)"><use href="#node-style"/><text y="22" fill="#0b5560" font-size="9.5">STUDIO VIDÉO</text><text y="33" fill="#0b5560" font-size="9">&amp; AUDIO</text></g>
+    <g transform="translate(1285 615)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">GRAPHISME</text></g>
+    <g transform="translate(1129 716)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">JURIDIQUE</text></g>
+    <g transform="translate(916 772)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">SECRÉTARIAT</text></g>
+    <g transform="translate(684 772)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">FINANCE</text></g>
+    <g transform="translate(471 716)"><use href="#node-style"/><text y="22" fill="#0b5560" font-size="9.5">DG &amp;</text><text y="33" fill="#0b5560" font-size="9">PARTENARIATS</text></g>
+    <g transform="translate(315 615)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">FORMATION</text></g>
+    <g transform="translate(267 485)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">COMMERCIAL</text></g>
+    <g transform="translate(267 348)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">DÉVELOPPEMENT</text></g>
+    <g transform="translate(384 230)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">CYBERSÉCURITÉ</text></g>
+    <g transform="translate(572 130)"><use href="#node-style"/><text y="27" fill="#0b5560" font-size="11">RESSOURCES HUMAINES</text></g>
+  </g>
+
+  <g filter="url(#soft-shadow)" text-anchor="middle" font-family="Roboto,Arial,sans-serif">
+    <circle cx="800" cy="450" r="103" fill="url(#hub-fill)" stroke="#8ce1e4" stroke-opacity=".85" stroke-width="2"/>
+    <g fill="#007f89"><path d="m800 392 43 23-43 23-43-23z"/><path d="m757 425 43 23 43-23v11l-43 23-43-23z"/><path d="m757 447 43 23 43-23v11l-43 23-43-23z"/></g>
+    <text x="800" y="515" fill="#ffffff" font-size="14" font-weight="800" letter-spacing="3">EUNITAL</text>
+    <text x="800" y="536" fill="#e8fcfd" font-size="10" font-weight="700" letter-spacing="2">HUB DIGITAL</text>
+  </g>
+  <text x="800" y="865" text-anchor="middle" fill="#007f89" fill-opacity=".7" font-family="Roboto,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="4">UN HUB · QUINZE EXPERTISES · UNE MÊME AMBITION</text>
+</svg>

@@ -2,6 +2,7 @@
 @section('title', 'Ressources humaines — EUNITAL')
 @section('dashboard-header')
 <link rel="stylesheet" href="{{ asset('back_auth/assets/css/engineering.css') }}?v={{ filemtime(public_path('back_auth/assets/css/engineering.css')) }}">
+<link rel="stylesheet" href="{{ asset('back_auth/assets/css/rh-crm.css') }}?v={{ filemtime(public_path('back_auth/assets/css/rh-crm.css')) }}">
 <div class="eng-heading"><div><a href="{{ route('chambers.show', 'rh') }}">Chambres / Ressources humaines</a><h1>@yield('crm-title', 'Chambre RH')</h1><p>Un parcours centralisé pour les collaborateurs de toutes les chambres.</p></div></div>
 @endsection
 @section('dashboard-content')

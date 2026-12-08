@@ -24,6 +24,19 @@ class RhController extends Controller
         return $definition;
     }
 
+    private function dateFilterField(string $module): ?string
+    {
+        $field = [
+            'employees' => 'hired_on', 'contracts' => 'ends_on', 'schedules' => 'starts_at', 'attendance' => 'arrived_at',
+            'adjustments' => 'date', 'absences' => 'starts_on', 'leaves' => 'starts_on', 'jobs' => 'closes_on',
+            'applications' => 'interview_at', 'onboarding' => 'due_date', 'evaluations' => 'date', 'training' => 'starts_on',
+            'careers' => 'date', 'sales' => 'date', 'discipline' => 'date', 'documents' => 'date', 'departures' => 'date',
+        ][$module] ?? null;
+        if (! $field) return null;
+
+        return config('rh.modules.'.$module.'.fields.'.$field) !== null ? $field : null;
+    }
+
     private function scope(Request $request, string $module): string
     {
         $this->definition($module);
@@ -59,6 +72,12 @@ class RhController extends Controller
         foreach ($fields as $key => $field) {
             if (in_array($field['type'], ['select', 'relation']) && $request->filled($key)) $query->where($key, $request->input($key));
         }
+        $dateField = $this->dateFilterField($module);
+        if ($dateField) {
+            if ($request->filled('date_from')) $query->whereDate($dateField, '>=', $request->input('date_from'));
+            if ($request->filled('date_to')) $query->whereDate($dateField, '<=', $request->input('date_to'));
+        }
+        if ($module === 'departments' && $request->boolean('covered')) $query->whereNotNull('chamber_id');
         if ($request->boolean('expiring') && $module === 'contracts') $query->where('status', 'active')->whereBetween('ends_on', [today(config('rh.timezone'))->toDateString(), today(config('rh.timezone'))->addDays(30)->toDateString()]);
         return $query;
     }
@@ -89,8 +108,14 @@ class RhController extends Controller
     public function index(Request $request, string $module)
     {
         $definition = $this->definition($module);
+        if ($this->dateFilterField($module)) {
+            $request->validate([
+                'date_from' => ['nullable', 'date'],
+                'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            ]);
+        }
         $records = $this->query($request, $module)->orderByDesc('id')->paginate(20)->withQueryString();
-        return view('back.rh.index', $this->page($request, compact('module', 'definition', 'records') + ['lookups' => $this->lookups($request, $module)]));
+        return view('back.rh.index', $this->page($request, compact('module', 'definition', 'records') + ['lookups' => $this->lookups($request, $module), 'dateFilterField' => $this->dateFilterField($module)]));
     }
 
     public function create(Request $request, string $module)
@@ -191,9 +216,15 @@ class RhController extends Controller
         $definition = $this->definition($module);
         $this->scope($request, $module);
         abort_unless($this->access->can($request->user(), 'rh.'.$definition['area'].'.export'), 403);
+        if ($this->dateFilterField($module)) {
+            $request->validate([
+                'date_from' => ['nullable', 'date'],
+                'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            ]);
+        }
         $lookups = $this->lookups($request, $module);
         $fields = array_filter($definition['fields'], fn ($field) => $field['type'] !== 'file');
-        $this->workflow->audit($request, $module, 0, 'export', null, ['filters' => $request->only(['status', 'employee_id', 'q'])]);
+        $this->workflow->audit($request, $module, 0, 'export', null, ['filters' => $request->only(['status', 'employee_id', 'q', 'date_from', 'date_to', 'expiring', 'covered'])]);
         return response()->streamDownload(function () use ($request, $module, $fields, $lookups) {
             $output = fopen('php://output', 'w');
             fwrite($output, "\xEF\xBB\xBF");
@@ -215,16 +246,23 @@ class RhController extends Controller
     {
         $stats = [];
         if ($this->access->can($request->user(), 'rh.personnel.view')) {
-            $stats['Employés actifs'] = DB::table('rh_employees')->where('status', 'active')->count();
-            $stats['Chambres couvertes'] = DB::table('rh_departments')->whereNotNull('chamber_id')->distinct()->count('chamber_id');
-            $stats['Contrats à échéance sous 30 jours'] = $this->query($request->duplicate(['expiring' => '1']), 'contracts')->count();
+            $stats[] = ['label' => 'Employés actifs', 'value' => DB::table('rh_employees')->where('status', 'active')->count(), 'module' => 'employees', 'filters' => ['status' => 'active']];
+            $stats[] = ['label' => 'Départements rattachés à une chambre', 'value' => DB::table('rh_departments')->whereNotNull('chamber_id')->count(), 'module' => 'departments', 'filters' => ['covered' => 1]];
+            $stats[] = ['label' => 'Contrats à échéance sous 30 jours', 'value' => $this->query($request->duplicate(['expiring' => '1']), 'contracts')->count(), 'module' => 'contracts', 'filters' => ['expiring' => 1]];
         }
-        if ($this->access->scope($request->user(), 'leaves')) $stats['Congés en attente'] = $this->baseQuery($request, 'leaves')->where('status', 'pending')->count();
-        if ($this->access->scope($request->user(), 'attendance')) $stats['Présences du jour'] = $this->baseQuery($request, 'attendance')->whereDate('arrived_at', today(config('rh.timezone')))->count();
-        if ($this->access->scope($request->user(), 'payroll')) $stats['Éléments de paie à transmettre'] = $this->baseQuery($request, 'payroll')->where('status', 'approved')->count();
+        if ($this->access->scope($request->user(), 'leaves')) {
+            $stats[] = ['label' => 'Congés en attente', 'value' => $this->baseQuery($request, 'leaves')->where('status', 'pending')->count(), 'module' => 'leaves', 'filters' => ['status' => 'pending']];
+        }
+        if ($this->access->scope($request->user(), 'attendance')) {
+            $today = today(config('rh.timezone'))->toDateString();
+            $stats[] = ['label' => 'Présences du jour', 'value' => $this->baseQuery($request, 'attendance')->whereDate('arrived_at', $today)->count(), 'module' => 'attendance', 'filters' => ['date_from' => $today, 'date_to' => $today]];
+        }
+        if ($this->access->scope($request->user(), 'payroll')) {
+            $stats[] = ['label' => 'Éléments de paie à transmettre', 'value' => $this->baseQuery($request, 'payroll')->where('status', 'approved')->count(), 'module' => 'payroll', 'filters' => ['status' => 'approved']];
+        }
+
         return view('back.rh.dashboard', $this->page($request, compact('stats')));
     }
-
     public function reports(Request $request)
     {
         abort_unless($this->access->can($request->user(), 'rh.reports'), 403);

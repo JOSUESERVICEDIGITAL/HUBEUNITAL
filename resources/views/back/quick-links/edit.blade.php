@@ -158,6 +158,64 @@
         @if ($quickLinkPage->is_published)<a class="btn btn-outline-secondary ml-2" href="{{ route('quick-links.show', $quickLinkPage) }}" target="_blank" rel="noopener">Voir la page publique</a>@endif
     </form>
 </div></div>
+@elseif ($quickLinkPage->slug === 'services')
+@php
+    $services = $quickLinkPage->services_data ?? [];
+    $serviceCards = $services['cards'] ?? [];
+@endphp
+<div class="row"><div class="col-12">
+    @if (session('success')) <div class="alert alert-success" role="status">{{ session('success') }}</div> @endif
+    @if ($errors->any()) <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
+    <div class="alert alert-info">Modifiez les textes et les visuels de chaque chambre. L’image importée remplace le visuel de couverture provisoire. Formats acceptés : PNG, JPG ou WebP, 8 Mo maximum.</div>
+    <form method="POST" action="{{ route('admin.quick-links.update', $quickLinkPage) }}" enctype="multipart/form-data">
+        @csrf @method('PUT')
+        <div class="card mb-4"><div class="card-header"><strong>Introduction et publication</strong></div><div class="card-body">
+            <div class="form-group"><label for="services_title">Titre public</label><input id="services_title" class="form-control" name="title" maxlength="120" value="{{ old('title', $quickLinkPage->title) }}" required></div>
+            <input type="hidden" name="is_published" value="0"><div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="services_published" name="is_published" value="1" @checked(old('is_published', $quickLinkPage->is_published) == 1)><label class="form-check-label" for="services_published">Publier cette page dans le footer « Quick Links »</label></div>
+            <input type="hidden" name="content" value="{{ old('content', $quickLinkPage->content) }}">
+            <div class="form-group"><label for="services_tagline">Accroche</label><input id="services_tagline" class="form-control" name="services_data[tagline]" maxlength="180" value="{{ old('services_data.tagline', $services['tagline'] ?? '') }}"></div>
+            <div class="form-group"><label for="services_intro">Introduction</label><textarea id="services_intro" class="form-control" name="services_data[intro]" rows="4" maxlength="3000">{{ old('services_data.intro', $services['intro'] ?? '') }}</textarea></div>
+            <div class="form-group mb-0"><label for="services_purpose">Notre approche</label><textarea id="services_purpose" class="form-control" name="services_data[purpose]" rows="3" maxlength="2000">{{ old('services_data.purpose', $services['purpose'] ?? '') }}</textarea></div>
+        </div></div>
+
+        @php
+            $heroImagePath = $services['hero_image_path'] ?? null;
+            $heroImagePreview = $heroImagePath ? asset('storage/'.$heroImagePath) : asset('img/services/eunital-chambers-map.svg');
+        @endphp
+        <div class="card mb-4"><div class="card-header"><strong>Illustration principale · le Hub et toutes les chambres</strong></div><div class="card-body">
+            <p class="text-muted">Cette grande illustration apparaît dans l’en-tête de la page publique. Le visuel EUNITAL est fourni par défaut ; vous pouvez le remplacer par une photographie ou une autre illustration.</p>
+            <img src="{{ $heroImagePreview }}" alt="Aperçu de l’illustration principale Services EUNITAL" class="img-fluid rounded mb-3" style="width:100%;max-height:520px;object-fit:contain;background:#f1f9fa">
+            <label for="services_page_image">Importer une illustration (PNG, JPG ou WebP · 12 Mo maximum)</label>
+            <input id="services_page_image" class="form-control-file d-block" type="file" name="services_page_image" accept="image/png,image/jpeg,image/webp">
+            @if ($heroImagePath)<input type="hidden" name="remove_services_page_image" value="0"><label class="small mt-2"><input type="checkbox" name="remove_services_page_image" value="1"> Retirer l’illustration importée et revenir au visuel EUNITAL par défaut</label>@endif
+        </div></div>
+
+        @foreach ($serviceCards as $index => $card)
+            @php
+                $imagePath = $card['image_path'] ?? null;
+                $fallbackImage = $card['fallback_image'] ?? null;
+                $preview = $imagePath ? asset('storage/'.$imagePath) : null;
+                if (!$preview && $fallbackImage) {
+                    $preview = filter_var($fallbackImage, FILTER_VALIDATE_URL) ? $fallbackImage : (str_starts_with($fallbackImage, 'fronto/img/') ? asset($fallbackImage) : asset('storage/'.$fallbackImage));
+                }
+            @endphp
+            <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center"><strong>{{ $card['name'] }}</strong><span class="text-muted">Chambre {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }} / {{ count($serviceCards) }}</span></div><div class="card-body"><div class="row align-items-start">
+                <div class="col-md-4 col-lg-3 mb-3">@if ($preview)<img src="{{ $preview }}" alt="Visuel de {{ $card['name'] }}" class="img-fluid rounded" style="width:100%;height:180px;object-fit:cover">@else<div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="height:180px">Aucun visuel</div>@endif
+                    <label class="small mt-2 d-block" for="service_image_{{ $index }}">Remplacer le visuel</label><input id="service_image_{{ $index }}" class="form-control-file" type="file" name="service_images[{{ $index }}]" accept="image/png,image/jpeg,image/webp">
+                    @if ($imagePath)<input type="hidden" name="remove_service_images[{{ $index }}]" value="0"><label class="small mt-2"><input type="checkbox" name="remove_service_images[{{ $index }}]" value="1"> Retirer l’image importée</label>@endif
+                </div>
+                <div class="col-md-8 col-lg-9">
+                    <div class="form-group"><label for="service_name_{{ $index }}">Nom affiché</label><input id="service_name_{{ $index }}" class="form-control" name="services_data[cards][{{ $index }}][name]" maxlength="120" value="{{ old('services_data.cards.'.$index.'.name', $card['name']) }}" required></div>
+                    <div class="form-group"><label for="service_summary_{{ $index }}">Présentation de la chambre</label><textarea id="service_summary_{{ $index }}" class="form-control" name="services_data[cards][{{ $index }}][summary]" rows="3" maxlength="500" required>{{ old('services_data.cards.'.$index.'.summary', $card['summary']) }}</textarea></div>
+                    <input type="hidden" name="services_data[cards][{{ $index }}][is_visible]" value="0"><label><input type="checkbox" name="services_data[cards][{{ $index }}][is_visible]" value="1" @checked(old('services_data.cards.'.$index.'.is_visible', $card['is_visible'] ?? true))> Afficher cette chambre sur la page publique</label>
+                </div>
+            </div></div></div>
+        @endforeach
+
+        <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+        @if ($quickLinkPage->is_published)<a class="btn btn-outline-secondary ml-2" href="{{ route('quick-links.show', $quickLinkPage) }}" target="_blank" rel="noopener">Voir la page publique</a>@endif
+    </form>
+</div></div>
 @else
 <div class="row">
     <div class="col-lg-10">
